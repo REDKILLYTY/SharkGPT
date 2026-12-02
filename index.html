@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#071018">
+  <meta name="description" content="SharkGPT est un assistant local pour créer des jeux : code, analyse de projet, Roblox Studio et création de médias sur Windows.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SharkGPT — Ton atelier de jeu, en local">
+  <meta property="og:description" content="Un assistant local pour coder, explorer tes projets et créer les médias de tes jeux.">
+  <meta property="og:image" content="https://redkillyty.github.io/SharkGPT/assets/shark-mark.png">
+  <title>SharkGPT — Ton atelier de jeu, en local</title>
+  <link rel="icon" type="image/png" href="assets/shark-mark.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="#accueil" aria-label="SharkGPT, accueil">
+        <img src="assets/shark-mark.png" alt="">
+        <span>Shark<span class="brand-accent">GPT</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navigation">
+        <span class="sr-only">Ouvrir le menu</span><span></span><span></span>
+      </button>
+      <nav class="site-nav" id="navigation" aria-label="Navigation principale">
+        <a href="#fonctionnalites">Fonctionnalités</a>
+        <a href="#local">Le mode local</a>
+        <a href="#telecharger">Téléchargement</a>
+      </nav>
+      <a class="button button-small button-outline nav-download" href="#telecharger">Découvrir SharkGPT <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="hero section" id="accueil">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="pulse-dot"></span> TON ASSISTANT DE CRÉATION, SUR TON PC</div>
+          <h1>Donne vie à tes idées de jeu.</h1>
+          <p class="hero-lead">SharkGPT t’aide à comprendre ton projet, écrire des scripts et créer des visuels. Tu gardes tes fichiers et tes choix sous la main, sur ton ordinateur.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#fonctionnalites">Explorer les fonctionnalités <span aria-hidden="true">↓</span></a>
+            <a class="button button-quiet" href="https://github.com/REDKILLYTY/SharkGPT/releases/latest" target="_blank" rel="noopener">Voir les versions GitHub <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="hero-meta" aria-label="Informations sur SharkGPT">
+            <span><span class="meta-icon">⌘</span> Windows x64</span>
+            <span><span class="meta-icon">◉</span> Moteurs locaux</span>
+            <span class="version-pill">Version <strong data-version>v1.2.9</strong></span>
+          </div>
+          <p class="hero-note">La recherche web est facultative. Quand tu l’actives, les termes que tu saisis sont envoyés au moteur de recherche.</p>
+        </div>
+
+        <div class="product-scene" aria-label="Aperçu illustratif de l’interface SharkGPT">
+          <div class="scene-orbit orbit-one" aria-hidden="true"></div>
+          <div class="scene-orbit orbit-two" aria-hidden="true"></div>
+          <div class="app-preview">
+            <div class="preview-titlebar">
+              <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <span>SharkGPT</span>
+              <span class="local-indicator"><i></i> Moteur local prêt</span>
+            </div>
+            <div class="preview-layout">
+              <aside class="preview-sidebar" aria-hidden="true">
+                <div class="preview-brand"><img src="assets/shark-mark.png" alt=""><span>SharkGPT</span></div>
+                <span class="preview-label">PROJET</span>
+                <div class="preview-project"><span class="folder-icon">▣</span> Mon jeu</div>
+                <div class="preview-tree"><span>⌄</span> Scripts<br><span class="tree-file">↳</span> avion.lua<br><span>⌄</span> Interface</div>
+                <div class="preview-sidebar-footer">Windows · local</div>
+              </aside>
+              <div class="preview-chat" aria-hidden="true">
+                <div class="preview-chat-head"><span>Conversation</span><span class="auto-chip">Détection auto　⌄</span></div>
+                <div class="chat-content">
+                  <div class="user-bubble">Comment rendre le vol de mon avion plus fluide ?</div>
+                  <div class="assistant-label"><span class="mini-mark">S</span> SharkGPT <span class="working"><i></i> Analyse du projet</span></div>
+                  <p class="assistant-line">Je regarde d’abord où la vitesse et la portance sont calculées.</p>
+                  <div class="code-card">
+                    <div class="code-head"><span>Luau</span><span>exemple de script</span></div>
+                    <pre><code><b>local</b> RunService = game:GetService(<em>"RunService"</em>)
+
+<span class="comment">-- Mise à jour à pas fixe</span>
+RunService.Heartbeat:Connect(<b>function</b>(dt)
+  updateFlight(dt)
+<b>end</b>)</code></pre>
+                  </div>
+                  <div class="preview-composer"><span>Pose une question sur ton jeu…</span><span class="send-icon">↑</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="float-chip chip-top"><span class="chip-symbol">✦</span><span>Créer et analyser</span></div>
+          <div class="float-chip chip-bottom"><span class="chip-status"></span><span>Ton projet reste sur ton PC</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section features-section" id="fonctionnalites">
+      <div class="container">
+        <div class="section-heading">
+          <div class="eyebrow">UN ATELIER POUR TES PROJETS</div>
+          <h2>De l’idée au script, au même endroit.</h2>
+          <p>Un assistant pensé pour accompagner les étapes concrètes du développement d’un jeu.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card feature-wide">
+            <div class="feature-icon icon-cyan" aria-hidden="true">{ }</div>
+            <h3>Comprendre et écrire du code</h3>
+            <p>Explore les fichiers d’un projet, demande une explication ou travaille sur un script. SharkGPT peut aider sur Roblox, Godot, Unity et d’autres outils.</p>
+            <div class="tag-row"><span>Luau</span><span>GDScript</span><span>C#</span><span>Analyse de bugs</span></div>
+          </article>
+          <article class="feature-card feature-wide">
+            <div class="feature-icon icon-blue" aria-hidden="true">◈</div>
+            <h3>Créer avec Roblox Studio</h3>
+            <p>Relie Studio avec son serveur MCP local. Les autorisations de lecture, modification et test se règlent dans SharkGPT.</p>
+            <a class="text-link" href="https://github.com/REDKILLYTY/SharkGPT" target="_blank" rel="noopener">Découvrir le dépôt <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon icon-violet" aria-hidden="true">✧</div>
+            <h3>Imaginer des médias</h3>
+            <p>Génère des images et des voix localement. Le mode vidéo est réservé au mode Développeur, activable dans les paramètres.</p>
+            <div class="tag-row"><span>Image</span><span>Voix</span><span>Vidéo · développeur</span></div>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon icon-green" aria-hidden="true">◎</div>
+            <h3>Garder le fil de ton travail</h3>
+            <p>La mémoire peut conserver les préférences et repères que tu choisis, pour t’aider à reprendre un projet ou une discussion.</p>
+            <div class="small-note">Les notes restent dans le stockage local du PC.</div>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon icon-cyan" aria-hidden="true">◉</div>
+            <h3>Adapter les moteurs à ton PC</h3>
+            <p>Choisis un GPU détecté et règle la répartition des ressources disponibles. Les options proposées dépendent de la carte, du pilote et du moteur.</p>
+            <div class="resource-bars" aria-hidden="true"><span style="--bar:76%"></span><span style="--bar:55%"></span><span style="--bar:88%"></span></div>
+            <div class="resource-labels"><span>CPU</span><span>RAM</span><span>GPU</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section workflow-section">
+      <div class="container workflow-grid">
+        <div class="workflow-copy">
+          <div class="eyebrow">UN FLUX SIMPLE</div>
+          <h2>Reste concentré sur ton jeu.</h2>
+          <p>SharkGPT peut lire les fichiers texte du dossier que tu ouvres et s’appuyer dessus pour répondre. Tu gardes la main sur ce qui est modifié.</p>
+          <a class="button button-outline" href="https://github.com/REDKILLYTY/SharkGPT/releases" target="_blank" rel="noopener">Consulter les anciennes versions <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="steps-list">
+          <article class="step-item"><span class="step-number">01</span><div><h3>Ouvre ton dossier</h3><p>Choisis le projet de jeu que tu veux explorer.</p></div></article>
+          <article class="step-item"><span class="step-number">02</span><div><h3>Pose ta question</h3><p>Demande une analyse, un correctif, une mécanique ou une interface.</p></div></article>
+          <article class="step-item"><span class="step-number">03</span><div><h3>Vérifie dans ton éditeur</h3><p>Relis la proposition et teste-la dans ton moteur avant de l’utiliser.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section local-section" id="local">
+      <div class="container local-panel">
+        <div class="local-mark"><img src="assets/shark-mark.png" alt=""></div>
+        <div class="local-copy">
+          <div class="eyebrow">TES PROJETS, TES CHOIX</div>
+          <h2>Conçu pour travailler sur ton ordinateur.</h2>
+          <p>Avec les moteurs locaux, le texte et les créations sont traités sur ton PC ; tes comptes, discussions et repères y sont stockés. Si tu actives une recherche web ou un service externe, les informations envoyées dépendent de ta demande et du service choisi.</p>
+          <div class="privacy-points"><span><i>✓</i> Comptes et discussions stockés localement</span><span><i>✓</i> Mémoire contrôlable par compte</span><span><i>✓</i> Aucune mesure d’audience sur ce site</span></div>
+        </div>
+        <div class="local-card"><div class="local-card-head"><span class="pulse-dot"></span> SUR CET ORDINATEUR</div><div class="local-card-row"><span>Conversations</span><strong>Locales</strong></div><div class="local-card-row"><span>Créations</span><strong>Locales</strong></div><div class="local-card-row"><span>Recherche web</span><strong>Au choix</strong></div></div>
+      </div>
+    </section>
+
+    <section class="section download-section" id="telecharger">
+      <div class="container download-panel">
+        <div class="download-content">
+          <div class="eyebrow">SHARKGPT POUR WINDOWS</div>
+          <h2>Découvre la version actuelle.</h2>
+          <p>La release GitHub contient le paquet léger de mise à jour et son manifeste de vérification.</p>
+          <div class="download-version"><span class="version-pulse"></span><strong data-version>v1.2.9</strong><span>Windows x64</span><time class="release-date" data-release-date>Release GitHub</time></div>
+          <div class="hero-actions download-actions">
+            <a class="button button-primary" id="update-download" href="https://github.com/REDKILLYTY/SharkGPT/releases/latest/download/SharkGPT-update-x64.zip" target="_blank" rel="noopener">Télécharger la mise à jour <span aria-hidden="true">↓</span></a>
+            <a class="button button-quiet" id="release-page" href="https://github.com/REDKILLYTY/SharkGPT/releases/latest" target="_blank" rel="noopener">Ouvrir la release <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="download-warning"><strong>Déjà SharkGPT ?</strong> Le ZIP est une mise à jour pour une installation existante. Il ne contient pas les modèles ni le kit de première installation.</p>
+          <div class="download-extra"><a id="manifest-download" href="https://github.com/REDKILLYTY/SharkGPT/releases/latest/download/SharkGPT-update.json" target="_blank" rel="noopener">Manifeste de mise à jour</a><span>·</span><a href="https://github.com/REDKILLYTY/SharkGPT/releases" target="_blank" rel="noopener">Versions précédentes</a><span>·</span><a href="https://github.com/REDKILLYTY/SharkGPT" target="_blank" rel="noopener">Dépôt GitHub</a></div>
+        </div>
+        <div class="download-art" aria-hidden="true"><div class="download-ring ring-a"></div><div class="download-ring ring-b"></div><img src="assets/shark-mark.png" alt=""><span class="download-glint">✦</span></div>
+      </div>
+    </section>
+
+    <section class="section faq-section">
+      <div class="container faq-grid">
+        <div class="section-heading faq-heading"><div class="eyebrow">QUESTIONS COURANTES</div><h2>Avant de commencer.</h2><p>Quelques repères pour savoir ce qui est inclus et comment l’utiliser.</p></div>
+        <div class="faq-list">
+          <details><summary>Faut-il être connecté à Internet ?</summary><p>Les fonctions locales utilisent les moteurs installés sur ton PC. Internet est nécessaire pour les mises à jour et seulement quand tu actives une recherche web ou un service externe.</p></details>
+          <details><summary>Le fichier proposé installe-t-il SharkGPT de zéro ?</summary><p>Non. La release actuelle propose un paquet de mise à jour pour une installation existante. Le kit initial complet, qui inclut les modèles, n’est pas publié sur GitHub pour le moment.</p></details>
+          <details><summary>SharkGPT peut-il modifier mon jeu Roblox ?</summary><p>La connexion passe par le serveur MCP local de Roblox Studio. L’accès en lecture est distinct de l’autorisation d’effectuer des modifications et d’enregistrer le place.</p></details>
+          <details><summary>Comment essayer une ancienne version ?</summary><p>Ouvre <strong>Mises à jour → Versions précédentes</strong> dans l’application. Les versions compatibles peuvent se lancer dans une fenêtre isolée avec des données séparées.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand footer-brand" href="#accueil"><img src="assets/shark-mark.png" alt=""><span>Shark<span class="brand-accent">GPT</span></span></a>
+      <p>Un atelier pour imaginer, coder et créer tes jeux.</p>
+      <div class="footer-links"><a href="https://github.com/REDKILLYTY/SharkGPT/releases" target="_blank" rel="noopener">Versions</a><a href="https://github.com/REDKILLYTY/SharkGPT" target="_blank" rel="noopener">GitHub</a><a href="#accueil">Retour en haut ↑</a></div>
+    </div>
+    <div class="container footer-bottom"><span>© <span data-year>2026</span> SharkGPT</span><span>Site statique hébergé par GitHub Pages · sans suivi publicitaire</span></div>
+  </footer>
+</body>
+</html>
