@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#071018">
+  <meta name="description" content="SharkGPT Web, assistant textuel local en mode léger — BETA v1.0.1 N.">
+  <title>SharkGPT Web — BETA v1.0.1 N</title>
+  <link rel="icon" type="image/png" href="assets/shark-mark.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body class="assistant-page">
+  <header class="full-chat-header">
+    <a class="brand" href="index.html" aria-label="SharkGPT, retour à l’accueil">
+      <img src="assets/shark-mark.png" alt="">
+      <span>Shark<span class="brand-accent">GPT</span></span>
+    </a>
+    <div class="full-chat-heading">
+      <strong>Assistant web</strong>
+      <span>BETA v1.0.1 N · mode léger local</span>
+    </div>
+    <a class="button button-outline full-chat-back" href="index.html">Retour au site</a>
+  </header>
+
+  <main class="full-chat-main">
+    <section class="web-assistant-card full-chat-card" aria-label="Chat local SharkGPT">
+      <div class="web-assistant-top">
+        <div class="web-assistant-title">
+          <span class="web-assistant-mark" aria-hidden="true">S</span>
+          <div><h1>SharkGPT · mode léger</h1><span>Qwen 0.5B quantifié · réponses courtes</span></div>
+        </div>
+        <span class="web-beta-badge">BETA v1.0.1 N</span>
+      </div>
+      <div class="web-assistant-notice">
+        <strong>Traitement local :</strong> le navigateur télécharge le moteur et le modèle au premier lancement, puis les garde dans son cache. Les questions restent dans cette page. Le mode léger réduit les ressources, sans pouvoir garantir un plafond exact de 30 %. Les réponses peuvent être inexactes.
+      </div>
+      <div class="web-assistant-actions">
+        <button class="button button-primary" id="web-ai-start" type="button">Charger le modèle</button>
+        <button class="button button-outline" id="web-ai-release" type="button" disabled>Libérer la mémoire</button>
+        <button class="button button-quiet" id="web-ai-clear" type="button">Effacer la discussion</button>
+      </div>
+      <div class="web-ai-status-row">
+        <span class="web-ai-state" id="web-ai-state" data-state="idle"><i></i><span id="web-ai-status" role="status" aria-live="polite">Moteur non chargé</span></span>
+        <span class="web-ai-progress-text" id="web-ai-progress-text"></span>
+      </div>
+      <progress class="web-ai-progress" id="web-ai-progress" max="100" value="0" aria-label="Progression du chargement du modèle" hidden></progress>
+      <div class="web-ai-messages web-ai-messages-full" id="web-ai-messages" role="log" aria-live="polite" aria-relevant="additions text">
+        <div class="web-message web-message-assistant"><strong>SharkGPT</strong><p>Charge le modèle pour commencer. Ensuite, tu peux écrire ici ou préparer ta prochaine question pendant qu’il réfléchit.</p></div>
+      </div>
+      <form class="web-ai-form web-ai-form-full" id="web-ai-form">
+        <label class="sr-only" for="web-ai-input">Ta question</label>
+        <textarea id="web-ai-input" maxlength="1200" rows="2" placeholder="Écris une question simple…" disabled></textarea>
+        <button class="button button-primary" id="web-ai-send" type="submit" disabled>Envoyer <span aria-hidden="true">↑</span></button>
+      </form>
+      <div class="web-ai-footer"><span>Texte seulement · maximum 1 200 caractères par question</span><span>Libération automatique après 5 minutes sans activité</span></div>
+    </section>
+  </main>
+
+  <footer class="full-chat-footer">
+    <span>SharkGPT Web BETA v1.0.1 N</span>
+    <span>Pour les outils avancés, ouvre l’application Windows.</span>
+  </footer>
+</body>
+</html>

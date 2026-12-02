@@ -199,3 +199,27 @@ h1 { max-width: 620px; margin: 24px 0 20px; font-size: clamp(44px,6vw,72px); fon
   .web-ai-messages { min-height: 120px; max-height: 300px; padding: 10px; }.web-message { max-width: 95%; }
   .web-ai-footer { flex-direction: column; }
 }
+
+.web-assistant-launch { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 30px; align-items: center; padding: 32px; border: 1px solid rgba(0,217,235,.18); border-radius: 20px; background: radial-gradient(ellipse at 100% 0%,rgba(0,217,235,.09),transparent 40%),linear-gradient(145deg,#0d1a25,#09121b 80%); }
+.web-assistant-launch-copy { max-width: 680px; }.web-assistant-launch-copy h2 { margin: 12px 0 10px; font-size: clamp(28px,4vw,40px); letter-spacing: -.05em; }.web-assistant-launch-copy p { margin: 0; color: #9aadb9; font-size: 12px; line-height: 1.8; }
+.web-assistant-launch-side { display: grid; justify-items: start; gap: 10px; color: #8299a7; font-size: 9px; }.web-assistant-launch-side .button { margin-top: 4px; }
+.assistant-page { display: flex; min-height: 100vh; flex-direction: column; background: radial-gradient(ellipse at 50% 0%,rgba(0,128,160,.12),transparent 46%),var(--bg); }
+.full-chat-header { display: flex; min-height: 66px; align-items: center; gap: 20px; padding: 10px clamp(16px,3vw,38px); border-bottom: 1px solid rgba(164,201,222,.1); background: rgba(5,12,18,.83); }
+.full-chat-header .brand { flex: 0 0 auto; }.full-chat-heading { display: grid; gap: 3px; }.full-chat-heading strong { color: #e8f4f8; font-size: 12px; }.full-chat-heading span { color: #81a0af; font-size: 9px; }.full-chat-back { margin-left: auto; min-height: 36px; font-size: 10px; }
+.full-chat-main { display: flex; width: min(1180px,calc(100% - 40px)); flex: 1; min-height: 0; align-self: center; padding: 16px 0; }
+.full-chat-card { display: flex; width: 100%; max-width: none; min-height: max(540px,calc(100vh - 135px)); flex-direction: column; margin: 0; padding: 20px; }
+.full-chat-card .web-assistant-title h1 { max-width: none; margin: 0 0 4px; font-size: 15px; letter-spacing: -.025em; line-height: 1.2; }
+.full-chat-card .web-assistant-top { flex: 0 0 auto; }.full-chat-card .web-assistant-notice { flex: 0 0 auto; margin: 12px 0; padding: 9px 12px; font-size: 9px; }.full-chat-card .web-assistant-actions { flex: 0 0 auto; }.full-chat-card .web-ai-status-row { flex: 0 0 auto; margin-top: 8px; }.full-chat-card .web-ai-progress { flex: 0 0 auto; }
+.web-ai-messages-full { display: flex; flex: 1 1 auto; min-height: 180px; max-height: none; flex-direction: column; margin: 6px 0 10px; }
+.web-ai-form-full { flex: 0 0 auto; }.web-ai-form-full textarea { min-height: 52px; max-height: 150px; font-size: 13px; }.web-ai-form-full .button { min-height: 42px; font-size: 11px; }.full-chat-card .web-ai-footer { flex: 0 0 auto; font-size: 8px; }
+.full-chat-footer { display: flex; justify-content: space-between; gap: 16px; padding: 0 24px 12px; color: #607986; font-size: 8px; }
+@media (max-width: 700px) {
+  .web-assistant-launch { grid-template-columns: 1fr; gap: 20px; padding: 24px; }
+  .full-chat-header { gap: 11px; padding-inline: 14px; }.full-chat-header .brand { gap: 6px; font-size: 14px; }.full-chat-header .brand img { width: 28px; height: 28px; }.full-chat-heading { min-width: 0; }.full-chat-heading span { font-size: 8px; }.full-chat-back { padding-inline: 9px; font-size: 9px; }
+  .full-chat-main { width: calc(100% - 22px); padding: 10px 0; }
+  .full-chat-card { min-height: max(540px,calc(100vh - 100px)); padding: 14px; }
+  .full-chat-card .web-assistant-top { gap: 8px; }.full-chat-card .web-assistant-title { gap: 8px; }.full-chat-card .web-assistant-title h1 { font-size: 13px; }.full-chat-card .web-assistant-title > div > span { font-size: 8px; }
+  .full-chat-card .web-assistant-notice { font-size: 8px; line-height: 1.55; }.full-chat-card .web-assistant-actions { display: grid; grid-template-columns: 1fr 1fr; }.full-chat-card .web-assistant-actions .button { width: 100%; }.full-chat-card .web-assistant-actions .button:first-child { grid-column: 1 / -1; }
+  .web-ai-messages-full { min-height: 150px; }.web-ai-form-full { grid-template-columns: minmax(0,1fr) auto; gap: 6px; padding: 7px; }.web-ai-form-full textarea { font-size: 11px; }.web-ai-form-full .button { min-height: 38px; padding-inline: 10px; font-size: 9px; }
+  .full-chat-footer { flex-direction: column; gap: 4px; padding: 0 16px 10px; }
+}

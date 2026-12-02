@@ -7,11 +7,12 @@ https://REDKILLYTY.github.io/SharkGPT/
 ## Modifier le site
 
 - index.html contient les sections et les textes.
+- assistant.html est la page dédiée au chat navigateur en grand format, avec la saisie en bas de fenêtre.
 - styles.css contient le thème sombre et la mise en page responsive.
 - app.js ouvre le menu mobile et lit la dernière release publiée sur GitHub pour afficher sa version et ses liens.
 - assets/shark-mark.png est le logo SharkGPT.
 
-Le chat du navigateur est une version distincte, **BETA v1.0.1 N**. Il utilise WebLLM et le modèle léger Qwen2.5 0.5B quantifié en WebGPU. Le modèle est chargé seulement lorsque le visiteur clique sur « Charger le modèle », puis mis en cache par le navigateur. Les questions ne sont pas envoyées à l’API de SharkGPT, mais le premier chargement télécharge les fichiers du moteur et du modèle depuis leurs hébergeurs. Le site ne peut pas imposer un pourcentage précis d’utilisation du GPU ou de la RAM ; il réduit la charge avec un petit modèle, un contexte de 2 048 tokens, des réponses limitées à 128 tokens et une libération après cinq minutes d’inactivité.
+Le chat du navigateur est une version distincte, **BETA v1.0.1 N**. Il s’ouvre sur `assistant.html`, utilise WebLLM et le modèle léger Qwen2.5 0.5B quantifié en WebGPU. Le modèle est chargé seulement lorsque le visiteur clique sur « Charger le modèle », puis mis en cache par le navigateur. Les questions ne sont pas envoyées à l’API de SharkGPT, mais le premier chargement télécharge les fichiers du moteur et du modèle depuis leurs hébergeurs. Le site ne peut pas imposer un pourcentage précis d’utilisation du GPU ou de la RAM ; il réduit la charge avec un petit modèle, un contexte de 2 048 tokens, des réponses limitées à 128 tokens et une libération après cinq minutes d’inactivité.
 
 La version affichée pour l’application Windows reste distincte et suit la dernière release GitHub (v1.2.9 actuellement). Le numéro de version bêta du site ne change pas avec les releases Windows.
 

@@ -14,7 +14,8 @@ navigation?.querySelectorAll('a').forEach((link) => {
   });
 });
 
-document.querySelector('[data-year]').textContent = String(new Date().getFullYear());
+const yearNode = document.querySelector('[data-year]');
+if (yearNode) yearNode.textContent = String(new Date().getFullYear());
 
 async function showLatestRelease() {
   try {
@@ -54,7 +55,7 @@ async function showLatestRelease() {
   }
 }
 
-showLatestRelease();
+if (document.querySelector('[data-app-version]')) showLatestRelease();
 
 const webAI = {
   modelId16: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',
