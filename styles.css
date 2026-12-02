@@ -223,3 +223,35 @@ h1 { max-width: 620px; margin: 24px 0 20px; font-size: clamp(44px,6vw,72px); fon
   .web-ai-messages-full { min-height: 150px; }.web-ai-form-full { grid-template-columns: minmax(0,1fr) auto; gap: 6px; padding: 7px; }.web-ai-form-full textarea { font-size: 11px; }.web-ai-form-full .button { min-height: 38px; padding-inline: 10px; font-size: 9px; }
   .full-chat-footer { flex-direction: column; gap: 4px; padding: 0 16px 10px; }
 }
+
+/* BETA v1.0.2 N: the browser chat owns the available viewport. */
+.assistant-page { width: 100%; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+.full-chat-header { width: 100%; min-height: 58px; flex: 0 0 auto; }
+.full-chat-main { width: 100%; max-width: none; flex: 1 1 auto; min-height: 0; align-self: stretch; padding: 8px 10px; overflow: hidden; }
+.assistant-page .full-chat-card { width: 100%; height: 100%; max-width: none; min-height: 0; flex: 1 1 auto; margin: 0; padding: 16px clamp(14px,2vw,28px); border-radius: 14px; }
+.assistant-page .full-chat-card .web-assistant-title h1 { max-width: none; margin: 0 0 4px; font-size: 15px; letter-spacing: -.025em; line-height: 1.2; }
+.assistant-page .full-chat-card .web-assistant-notice { margin: 8px 0; padding: 8px 11px; }
+.assistant-page .web-ai-quota { display: grid; flex: 0 0 auto; gap: 5px; margin: 7px 0 2px; padding: 8px 11px; border: 1px solid rgba(0,217,235,.16); border-radius: 10px; background: rgba(0,217,235,.035); }
+.web-ai-quota-top { display: flex; justify-content: space-between; gap: 12px; color: #dcebf1; font-size: 9px; }.web-ai-quota-top span { color: #7de8ee; font-weight: 720; }
+.web-ai-quota progress { display: block; width: 100%; height: 4px; border: 0; border-radius: 99px; accent-color: var(--cyan); background: #19313a; }
+.web-ai-quota-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; color: #728b98; font-size: 8px; }.web-ai-quota-app { color: #85e7ed; font-weight: 720; }.web-ai-quota-app:hover { color: white; }
+.web-ai-limit-notice { display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: center; gap: 7px 12px; margin: 7px 0 2px; padding: 9px 11px; border: 1px solid rgba(255,172,111,.3); border-radius: 10px; color: #f0c39d; background: rgba(108,56,24,.16); font-size: 9px; }.web-ai-limit-notice strong { color: #ffd1ab; }.web-ai-limit-notice a { color: #93edf1; font-weight: 760; }.web-ai-limit-notice[hidden] { display: none; }
+.assistant-page .web-ai-messages-full { flex: 1 1 0; min-height: 0; max-height: none; margin: 6px 0 8px; }
+.assistant-page .web-ai-form-full { flex: 0 0 auto; }.assistant-page .web-ai-form-full textarea { min-height: 52px; max-height: 145px; font-size: 13px; }.assistant-page .web-ai-form-full .button { min-height: 42px; font-size: 11px; }
+.assistant-page .full-chat-footer { min-height: 28px; flex: 0 0 auto; align-items: center; padding: 0 18px 7px; }
+@media (max-width: 700px), (max-height: 580px) {
+  .assistant-page { height: auto; min-height: 100vh; min-height: 100dvh; overflow-x: hidden; overflow-y: auto; }
+  .full-chat-header { min-height: 56px; gap: 9px; padding: 8px 12px; }
+  .full-chat-main { min-height: 0; flex: 1 0 auto; padding: 7px; overflow: visible; }
+  .assistant-page .full-chat-card { height: auto; min-height: max(540px,calc(100dvh - 92px)); padding: 12px; }
+  .assistant-page .full-chat-card .web-assistant-top { gap: 8px; }
+  .assistant-page .full-chat-card .web-assistant-title { gap: 8px; }
+  .assistant-page .full-chat-card .web-assistant-title h1 { font-size: 13px; }
+  .assistant-page .full-chat-card .web-assistant-title > div > span { font-size: 8px; }
+  .assistant-page .full-chat-card .web-assistant-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .assistant-page .full-chat-card .web-assistant-actions .button { width: 100%; }
+  .assistant-page .full-chat-card .web-assistant-actions .button:first-child { grid-column: 1 / -1; }
+  .assistant-page .web-ai-messages-full { min-height: 180px; }
+  .web-ai-quota-bottom { flex-direction: column; }
+  .full-chat-footer { flex-direction: column; gap: 4px; padding: 0 14px 9px; }
+}

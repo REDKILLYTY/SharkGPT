@@ -61,9 +61,11 @@ const webAI = {
   modelId16: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',
   modelId32: 'Qwen2.5-0.5B-Instruct-q4f32_1-MLC',
   packageUrl: 'https://esm.run/@mlc-ai/web-llm@0.2.89',
-  systemPrompt: 'Tu es SharkGPT Web, la version navigateur BETA v1.0.1 N. Réponds en français, simplement et brièvement, aux questions textuelles générales. Tu ne peux pas consulter Internet, lire des fichiers, analyser des images, piloter un logiciel ou agir dans Roblox Studio. Ne prétends jamais l’avoir fait. Si la demande nécessite ces fonctions, explique en une phrase qu’il faut utiliser l’application Windows. Dis quand tu n’es pas sûr.',
+  systemPrompt: 'Tu es SharkGPT Web, la version navigateur BETA v1.0.2 N. Réponds en français, simplement et brièvement, aux questions textuelles générales. Tu ne peux pas consulter Internet, lire des fichiers, analyser des images, piloter un logiciel ou agir dans Roblox Studio. Ne prétends jamais l’avoir fait. Si la demande nécessite ces fonctions, explique en une phrase qu’il faut utiliser l’application Windows. Dis quand tu n’es pas sûr.',
   maxHistoryMessages: 6,
   maxOutputTokens: 128,
+  dailyTokenLimit: 10000,
+  quotaStorageKey: 'sharkgpt-web-daily-generated-tokens-v1',
   idleUnloadMs: 5 * 60 * 1000,
 };
 
@@ -78,16 +80,78 @@ const webAIMessages = document.querySelector('#web-ai-messages');
 const webAIForm = document.querySelector('#web-ai-form');
 const webAIInput = document.querySelector('#web-ai-input');
 const webAISend = document.querySelector('#web-ai-send');
+const webAIQuotaLabel = document.querySelector('#web-ai-quota-label');
+const webAIQuotaProgress = document.querySelector('#web-ai-quota-progress');
+const webAIQuotaReset = document.querySelector('#web-ai-quota-reset');
+const webAILimitNotice = document.querySelector('#web-ai-limit-notice');
 
 let webEngine = null;
 let webEngineLoading = null;
 let webAIHistory = [];
 let webAIGenerating = false;
 let webAIIdleTimer = null;
+let webAIQuotaResetTimer = null;
+let webAIQuotaMemory = { date: '', used: 0 };
 
 function setWebAIStatus(message, state = 'idle') {
   if (webAIStatus) webAIStatus.textContent = message;
   if (webAIState) webAIState.dataset.state = state;
+}
+
+function webAICurrentDay() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+function getWebAIQuota() {
+  const date = webAICurrentDay();
+  let used = webAIQuotaMemory.date === date ? webAIQuotaMemory.used : 0;
+  try {
+    const saved = JSON.parse(localStorage.getItem(webAI.quotaStorageKey) || 'null');
+    if (saved?.date === date && Number.isFinite(saved.used)) used = Math.max(0, Math.min(webAI.dailyTokenLimit, saved.used));
+    else if (saved?.date !== date) localStorage.setItem(webAI.quotaStorageKey, JSON.stringify({ date, used: 0 }));
+  } catch {
+    // Le compteur garde une valeur de session si le stockage du navigateur est indisponible.
+  }
+  webAIQuotaMemory = { date, used };
+  return { date, used, remaining: Math.max(0, webAI.dailyTokenLimit - used) };
+}
+
+function addWebAIQuotaTokens(tokenCount) {
+  const quota = getWebAIQuota();
+  const tokens = Math.max(0, Math.floor(Number(tokenCount) || 0));
+  const next = { date: quota.date, used: Math.min(webAI.dailyTokenLimit, quota.used + tokens) };
+  webAIQuotaMemory = next;
+  try { localStorage.setItem(webAI.quotaStorageKey, JSON.stringify(next)); } catch { /* Le compteur reste actif pour cet onglet. */ }
+  return getWebAIQuota();
+}
+
+function scheduleWebAIQuotaReset() {
+  if (!webAIQuotaProgress) return;
+  if (webAIQuotaResetTimer) window.clearTimeout(webAIQuotaResetTimer);
+  const now = new Date();
+  const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+  webAIQuotaResetTimer = window.setTimeout(() => {
+    updateWebAIQuotaUI();
+    scheduleWebAIQuotaReset();
+  }, Math.max(1000, nextMidnight.getTime() - now.getTime()));
+}
+
+function updateWebAIQuotaUI() {
+  const quota = getWebAIQuota();
+  const formatter = new Intl.NumberFormat('fr-FR');
+  if (webAIQuotaLabel) webAIQuotaLabel.textContent = `${formatter.format(quota.used)} / ${formatter.format(webAI.dailyTokenLimit)} tokens générés`;
+  if (webAIQuotaProgress) webAIQuotaProgress.value = quota.used;
+  if (webAIQuotaReset) webAIQuotaReset.textContent = 'Réinitialisation à minuit, heure locale · compteur de ce navigateur';
+  if (webAILimitNotice) webAILimitNotice.hidden = quota.remaining > 0;
+  if (webAIInput) webAIInput.disabled = !webEngine || quota.remaining <= 0;
+  if (webAIStart && !webEngineLoading) webAIStart.disabled = Boolean(webEngine) || quota.remaining <= 0;
+  if (webAIRelease) webAIRelease.disabled = !webEngine || webAIGenerating;
+  updateWebAISendButton();
+  scheduleWebAIQuotaReset();
+  return quota;
 }
 
 function addWebAIMessage(role, text) {
@@ -105,7 +169,10 @@ function addWebAIMessage(role, text) {
 }
 
 function updateWebAISendButton() {
-  if (webAISend) webAISend.disabled = !webEngine || webAIGenerating || !webAIInput?.value.trim();
+  if (webAISend) {
+    const hasQuota = !webAIQuotaProgress || getWebAIQuota().remaining > 0;
+    webAISend.disabled = !webEngine || webAIGenerating || !hasQuota || !webAIInput?.value.trim();
+  }
 }
 
 function clearWebAIIdleTimer() {
@@ -123,6 +190,10 @@ function scheduleWebAIUnload() {
 async function loadWebAI() {
   if (webEngine) return webEngine;
   if (webEngineLoading) return webEngineLoading;
+  if (getWebAIQuota().remaining <= 0) {
+    updateWebAIQuotaUI();
+    throw new Error('Tu as atteint la limite quotidienne de 10 000 tokens générés sur le site.');
+  }
   if (!window.isSecureContext || !navigator.gpu) {
     throw new Error('Ce navigateur ne propose pas WebGPU. Essaie Chrome ou Edge à jour.');
   }
@@ -175,10 +246,11 @@ async function loadWebAI() {
     setWebAIStatus('Moteur local prêt', 'ready');
     webAIInput.focus();
     scheduleWebAIUnload();
+    updateWebAIQuotaUI();
     return webEngine;
   } finally {
     webEngineLoading = null;
-    webAIStart.disabled = Boolean(webEngine);
+    webAIStart.disabled = Boolean(webEngine) || getWebAIQuota().remaining <= 0;
     if (!webEngine) {
       webAIProgress.hidden = true;
       webAIProgressText.textContent = '';
@@ -186,7 +258,7 @@ async function loadWebAI() {
       if (webAIInput) webAIInput.disabled = true;
       if (webAIRelease) webAIRelease.disabled = true;
     }
-    updateWebAISendButton();
+    updateWebAIQuotaUI();
   }
 }
 
@@ -207,7 +279,7 @@ async function releaseWebAI(status = 'Moteur local arrêté') {
   if (webAIProgress) webAIProgress.hidden = true;
   if (webAIProgressText) webAIProgressText.textContent = '';
   setWebAIStatus(status, 'idle');
-  updateWebAISendButton();
+  updateWebAIQuotaUI();
 }
 
 webAIStart?.addEventListener('click', async () => {
@@ -240,6 +312,13 @@ webAIForm?.addEventListener('submit', async (event) => {
   if (!webEngine || webAIGenerating) return;
   const question = webAIInput.value.trim();
   if (!question) return;
+  const quotaAtStart = getWebAIQuota();
+  if (quotaAtStart.remaining <= 0) {
+    updateWebAIQuotaUI();
+    setWebAIStatus('Limite quotidienne atteinte', 'error');
+    return;
+  }
+  const outputTokenBudget = Math.min(webAI.maxOutputTokens, quotaAtStart.remaining);
 
   webAIHistory.push({ role: 'user', content: question });
   while (webAIHistory.length > webAI.maxHistoryMessages) webAIHistory.splice(0, 2);
@@ -255,12 +334,16 @@ webAIForm?.addEventListener('submit', async (event) => {
   try {
     const response = await webEngine.chat.completions.create({
       messages: [{ role: 'system', content: webAI.systemPrompt }, ...webAIHistory],
-      max_tokens: webAI.maxOutputTokens,
+      max_tokens: outputTokenBudget,
       temperature: 0.5,
       top_p: 0.85,
     });
     const answer = response.choices?.[0]?.message?.content?.trim() || 'Je n’ai pas réussi à formuler une réponse. Essaie une question plus courte.';
     if (pending) pending.querySelector('p').textContent = answer;
+    const reportedTokens = Number(response.usage?.completion_tokens);
+    const estimatedTokens = Math.max(1, Math.ceil(new TextEncoder().encode(answer).length / 3));
+    const usedTokens = Number.isFinite(reportedTokens) && reportedTokens > 0 ? reportedTokens : estimatedTokens;
+    addWebAIQuotaTokens(Math.min(outputTokenBudget, usedTokens));
     webAIHistory.push({ role: 'assistant', content: answer });
     webAIHistory = webAIHistory.slice(-webAI.maxHistoryMessages);
     setWebAIStatus('Moteur local prêt', 'ready');
@@ -275,5 +358,8 @@ webAIForm?.addEventListener('submit', async (event) => {
     webAIClear.disabled = false;
     updateWebAISendButton();
     if (webEngine) scheduleWebAIUnload();
+    updateWebAIQuotaUI();
   }
 });
+
+if (webAIQuotaProgress) updateWebAIQuotaUI();
