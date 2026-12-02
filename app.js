@@ -28,7 +28,7 @@ async function showLatestRelease() {
     const tag = release.tag_name;
     if (!tag) return;
 
-    document.querySelectorAll('[data-version]').forEach((element) => {
+    document.querySelectorAll('[data-app-version]').forEach((element) => {
       element.textContent = tag;
     });
 
@@ -55,3 +55,224 @@ async function showLatestRelease() {
 }
 
 showLatestRelease();
+
+const webAI = {
+  modelId16: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',
+  modelId32: 'Qwen2.5-0.5B-Instruct-q4f32_1-MLC',
+  packageUrl: 'https://esm.run/@mlc-ai/web-llm@0.2.89',
+  systemPrompt: 'Tu es SharkGPT Web, la version navigateur BETA v1.0.1 N. Réponds en français, simplement et brièvement, aux questions textuelles générales. Tu ne peux pas consulter Internet, lire des fichiers, analyser des images, piloter un logiciel ou agir dans Roblox Studio. Ne prétends jamais l’avoir fait. Si la demande nécessite ces fonctions, explique en une phrase qu’il faut utiliser l’application Windows. Dis quand tu n’es pas sûr.',
+  maxHistoryMessages: 6,
+  maxOutputTokens: 128,
+  idleUnloadMs: 5 * 60 * 1000,
+};
+
+const webAIStart = document.querySelector('#web-ai-start');
+const webAIRelease = document.querySelector('#web-ai-release');
+const webAIClear = document.querySelector('#web-ai-clear');
+const webAIState = document.querySelector('#web-ai-state');
+const webAIStatus = document.querySelector('#web-ai-status');
+const webAIProgress = document.querySelector('#web-ai-progress');
+const webAIProgressText = document.querySelector('#web-ai-progress-text');
+const webAIMessages = document.querySelector('#web-ai-messages');
+const webAIForm = document.querySelector('#web-ai-form');
+const webAIInput = document.querySelector('#web-ai-input');
+const webAISend = document.querySelector('#web-ai-send');
+
+let webEngine = null;
+let webEngineLoading = null;
+let webAIHistory = [];
+let webAIGenerating = false;
+let webAIIdleTimer = null;
+
+function setWebAIStatus(message, state = 'idle') {
+  if (webAIStatus) webAIStatus.textContent = message;
+  if (webAIState) webAIState.dataset.state = state;
+}
+
+function addWebAIMessage(role, text) {
+  if (!webAIMessages) return null;
+  const message = document.createElement('article');
+  message.className = `web-message ${role === 'user' ? 'web-message-user' : 'web-message-assistant'}`;
+  const label = document.createElement('strong');
+  label.textContent = role === 'user' ? 'Toi' : 'SharkGPT';
+  const body = document.createElement('p');
+  body.textContent = text;
+  message.append(label, body);
+  webAIMessages.append(message);
+  webAIMessages.scrollTop = webAIMessages.scrollHeight;
+  return message;
+}
+
+function updateWebAISendButton() {
+  if (webAISend) webAISend.disabled = !webEngine || webAIGenerating || !webAIInput?.value.trim();
+}
+
+function clearWebAIIdleTimer() {
+  if (webAIIdleTimer) window.clearTimeout(webAIIdleTimer);
+  webAIIdleTimer = null;
+}
+
+function scheduleWebAIUnload() {
+  clearWebAIIdleTimer();
+  webAIIdleTimer = window.setTimeout(() => {
+    if (!webAIGenerating) releaseWebAI('Moteur libéré après 5 minutes sans activité');
+  }, webAI.idleUnloadMs);
+}
+
+async function loadWebAI() {
+  if (webEngine) return webEngine;
+  if (webEngineLoading) return webEngineLoading;
+  if (!window.isSecureContext || !navigator.gpu) {
+    throw new Error('Ce navigateur ne propose pas WebGPU. Essaie Chrome ou Edge à jour.');
+  }
+
+  webAIStart.disabled = true;
+  webAIProgress.hidden = false;
+  webAIProgress.value = 0;
+  webAIProgressText.textContent = 'Vérification de WebGPU…';
+  setWebAIStatus('Préparation du moteur', 'loading');
+
+  webEngineLoading = (async () => {
+    const adapter = await navigator.gpu.requestAdapter();
+    if (!adapter) throw new Error('Aucun GPU compatible WebGPU n’a été trouvé.');
+
+    webAIProgressText.textContent = 'Chargement du moteur WebLLM…';
+    const { CreateMLCEngine, prebuiltAppConfig } = await import(webAI.packageUrl);
+    const modelId = adapter.features.has('shader-f16') ? webAI.modelId16 : webAI.modelId32;
+    const selectedModel = prebuiltAppConfig.model_list.find((item) => item.model_id === modelId);
+    if (!selectedModel) throw new Error('Le petit modèle choisi n’est plus présent dans cette version de WebLLM.');
+
+    const appConfig = {
+      ...prebuiltAppConfig,
+      cacheBackend: 'cache',
+      model_list: [{
+        ...selectedModel,
+        overrides: { ...selectedModel.overrides, context_window_size: 2048 },
+      }],
+    };
+
+    return CreateMLCEngine(modelId, {
+      appConfig,
+      initProgressCallback: (progress) => {
+        const text = progress?.text || 'Téléchargement du modèle…';
+        if (webAIProgressText) webAIProgressText.textContent = text;
+        if (webAIStatus) webAIStatus.textContent = 'Chargement du modèle';
+        if (webAIState) webAIState.dataset.state = 'loading';
+        const match = text.match(/(\d+(?:\.\d+)?)\s*%/);
+        if (match && webAIProgress) webAIProgress.value = Math.min(100, Number(match[1]));
+      },
+    });
+  })();
+
+  try {
+    webEngine = await webEngineLoading;
+    webAIInput.disabled = false;
+    webAIRelease.disabled = false;
+    webAIStart.textContent = 'Modèle prêt';
+    webAIProgress.hidden = true;
+    webAIProgressText.textContent = '';
+    setWebAIStatus('Moteur local prêt', 'ready');
+    webAIInput.focus();
+    scheduleWebAIUnload();
+    return webEngine;
+  } finally {
+    webEngineLoading = null;
+    webAIStart.disabled = Boolean(webEngine);
+    if (!webEngine) {
+      webAIProgress.hidden = true;
+      webAIProgressText.textContent = '';
+      if (webAIStart) webAIStart.textContent = 'Réessayer le chargement';
+      if (webAIInput) webAIInput.disabled = true;
+      if (webAIRelease) webAIRelease.disabled = true;
+    }
+    updateWebAISendButton();
+  }
+}
+
+async function releaseWebAI(status = 'Moteur local arrêté') {
+  clearWebAIIdleTimer();
+  const currentEngine = webEngine;
+  webEngine = null;
+  if (currentEngine) {
+    setWebAIStatus('Libération de la mémoire…', 'loading');
+    try { await currentEngine.unload(); } catch { /* Le GPU peut avoir été libéré pendant la fermeture. */ }
+  }
+  if (webAIInput) webAIInput.disabled = true;
+  if (webAIRelease) webAIRelease.disabled = true;
+  if (webAIStart) {
+    webAIStart.disabled = false;
+    webAIStart.textContent = 'Charger le modèle';
+  }
+  if (webAIProgress) webAIProgress.hidden = true;
+  if (webAIProgressText) webAIProgressText.textContent = '';
+  setWebAIStatus(status, 'idle');
+  updateWebAISendButton();
+}
+
+webAIStart?.addEventListener('click', async () => {
+  try {
+    await loadWebAI();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Le modèle local n’a pas pu démarrer.';
+    setWebAIStatus(message, 'error');
+    addWebAIMessage('assistant', message);
+  }
+});
+
+webAIRelease?.addEventListener('click', () => releaseWebAI());
+
+webAIClear?.addEventListener('click', () => {
+  webAIHistory = [];
+  if (webAIMessages) {
+    webAIMessages.replaceChildren();
+    addWebAIMessage('assistant', 'Discussion effacée. Pose une nouvelle question quand le moteur local est prêt.');
+  }
+});
+
+webAIInput?.addEventListener('input', () => {
+  updateWebAISendButton();
+  if (webEngine && !webAIGenerating) scheduleWebAIUnload();
+});
+
+webAIForm?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!webEngine || webAIGenerating) return;
+  const question = webAIInput.value.trim();
+  if (!question) return;
+
+  webAIHistory.push({ role: 'user', content: question });
+  while (webAIHistory.length > webAI.maxHistoryMessages) webAIHistory.splice(0, 2);
+  addWebAIMessage('user', question);
+  webAIInput.value = '';
+  webAIGenerating = true;
+  webAISend.disabled = true;
+  webAIRelease.disabled = true;
+  webAIClear.disabled = true;
+  setWebAIStatus('Réponse en cours', 'working');
+  const pending = addWebAIMessage('assistant', 'Je réfléchis…');
+
+  try {
+    const response = await webEngine.chat.completions.create({
+      messages: [{ role: 'system', content: webAI.systemPrompt }, ...webAIHistory],
+      max_tokens: webAI.maxOutputTokens,
+      temperature: 0.5,
+      top_p: 0.85,
+    });
+    const answer = response.choices?.[0]?.message?.content?.trim() || 'Je n’ai pas réussi à formuler une réponse. Essaie une question plus courte.';
+    if (pending) pending.querySelector('p').textContent = answer;
+    webAIHistory.push({ role: 'assistant', content: answer });
+    webAIHistory = webAIHistory.slice(-webAI.maxHistoryMessages);
+    setWebAIStatus('Moteur local prêt', 'ready');
+  } catch (error) {
+    if (webAIHistory.at(-1)?.role === 'user') webAIHistory.pop();
+    if (pending) pending.querySelector('p').textContent = 'La réponse a échoué. Libère la mémoire, puis recharge le modèle pour réessayer.';
+    setWebAIStatus('Erreur pendant la génération', 'error');
+    console.error('SharkGPT Web generation failed', error);
+  } finally {
+    webAIGenerating = false;
+    webAIRelease.disabled = !webEngine;
+    webAIClear.disabled = false;
+    updateWebAISendButton();
+    if (webEngine) scheduleWebAIUnload();
+  }
+});

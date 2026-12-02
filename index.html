@@ -28,6 +28,7 @@
       </button>
       <nav class="site-nav" id="navigation" aria-label="Navigation principale">
         <a href="#fonctionnalites">Fonctionnalités</a>
+        <a href="#assistant">Assistant web</a>
         <a href="#local">Le mode local</a>
         <a href="#telecharger">Téléchargement</a>
       </nav>
@@ -45,12 +46,14 @@
           <p class="hero-lead">SharkGPT t’aide à comprendre ton projet, écrire des scripts et créer des visuels. Tu gardes tes fichiers et tes choix sous la main, sur ton ordinateur.</p>
           <div class="hero-actions">
             <a class="button button-primary" href="#fonctionnalites">Explorer les fonctionnalités <span aria-hidden="true">↓</span></a>
+            <a class="button button-outline" href="#assistant">Essayer le chat local <span aria-hidden="true">↘</span></a>
             <a class="button button-quiet" href="https://github.com/REDKILLYTY/SharkGPT/releases/latest" target="_blank" rel="noopener">Voir les versions GitHub <span aria-hidden="true">↗</span></a>
           </div>
           <div class="hero-meta" aria-label="Informations sur SharkGPT">
             <span><span class="meta-icon">⌘</span> Windows x64</span>
             <span><span class="meta-icon">◉</span> Moteurs locaux</span>
-            <span class="version-pill">Version <strong data-version>v1.2.9</strong></span>
+            <span class="version-pill">Application Windows <strong data-app-version>v1.2.9</strong></span>
+            <span class="version-pill version-pill-beta">Navigateur <strong>BETA v1.0.1 N</strong></span>
           </div>
           <p class="hero-note">La recherche web est facultative. Quand tu l’actives, les termes que tu saisis sont envoyés au moteur de recherche.</p>
         </div>
@@ -94,6 +97,47 @@ RunService.Heartbeat:Connect(<b>function</b>(dt)
           </div>
           <div class="float-chip chip-top"><span class="chip-symbol">✦</span><span>Créer et analyser</span></div>
           <div class="float-chip chip-bottom"><span class="chip-status"></span><span>Ton projet reste sur ton PC</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section web-assistant-section" id="assistant">
+      <div class="container">
+        <div class="section-heading web-assistant-heading">
+          <div class="eyebrow">BETA v1.0.1 N · ASSISTANT DU NAVIGATEUR</div>
+          <h2>Pose une question, en local.</h2>
+          <p>Un petit modèle répond aux questions textuelles simples directement dans le navigateur. Il ne consulte pas Internet, tes fichiers ou Roblox Studio.</p>
+        </div>
+        <div class="web-assistant-card">
+          <div class="web-assistant-top">
+            <div class="web-assistant-title">
+              <span class="web-assistant-mark" aria-hidden="true">S</span>
+              <div><h3>SharkGPT · mode léger</h3><span>Qwen 0.5B quantifié · réponses courtes</span></div>
+            </div>
+            <span class="web-beta-badge">BETA v1.0.1 N</span>
+          </div>
+          <div class="web-assistant-notice">
+            <strong>Premier lancement :</strong> le navigateur télécharge le moteur et le modèle, puis les conserve dans son cache. Le calcul se fait sur ton appareil. La page ne promet pas un plafond matériel exact de 30 % : le mode léger réduit la taille du modèle et la longueur des réponses. Les réponses d’un petit modèle peuvent être inexactes.
+          </div>
+          <div class="web-assistant-actions">
+            <button class="button button-primary" id="web-ai-start" type="button">Charger le modèle</button>
+            <button class="button button-outline" id="web-ai-release" type="button" disabled>Libérer la mémoire</button>
+            <button class="button button-quiet" id="web-ai-clear" type="button">Effacer la discussion</button>
+          </div>
+          <div class="web-ai-status-row">
+            <span class="web-ai-state" id="web-ai-state" data-state="idle"><i></i><span id="web-ai-status" role="status" aria-live="polite">Moteur non chargé</span></span>
+            <span class="web-ai-progress-text" id="web-ai-progress-text"></span>
+          </div>
+          <progress class="web-ai-progress" id="web-ai-progress" max="100" value="0" aria-label="Progression du chargement du modèle" hidden></progress>
+          <div class="web-ai-messages" id="web-ai-messages" role="log" aria-live="polite" aria-relevant="additions text">
+            <div class="web-message web-message-assistant"><strong>SharkGPT</strong><p>Active le moteur local pour commencer. Le premier chargement peut prendre un moment ; les suivants réutilisent le cache du navigateur.</p></div>
+          </div>
+          <form class="web-ai-form" id="web-ai-form">
+            <label class="sr-only" for="web-ai-input">Ta question</label>
+            <textarea id="web-ai-input" maxlength="1200" rows="2" placeholder="Écris une question simple…" disabled></textarea>
+            <button class="button button-primary" id="web-ai-send" type="submit" disabled>Envoyer <span aria-hidden="true">↑</span></button>
+          </form>
+          <div class="web-ai-footer"><span>Texte seulement · maximum 1 200 caractères par question</span><span>Le modèle est libéré après 5 minutes sans activité</span></div>
         </div>
       </div>
     </section>
@@ -176,7 +220,7 @@ RunService.Heartbeat:Connect(<b>function</b>(dt)
           <div class="eyebrow">SHARKGPT POUR WINDOWS</div>
           <h2>Découvre la version actuelle.</h2>
           <p>La release GitHub contient le paquet léger de mise à jour et son manifeste de vérification.</p>
-          <div class="download-version"><span class="version-pulse"></span><strong data-version>v1.2.9</strong><span>Windows x64</span><time class="release-date" data-release-date>Release GitHub</time></div>
+          <div class="download-version"><span class="version-pulse"></span><strong data-app-version>v1.2.9</strong><span>Application Windows x64</span><time class="release-date" data-release-date>Release GitHub</time></div>
           <div class="hero-actions download-actions">
             <a class="button button-primary" id="update-download" href="https://github.com/REDKILLYTY/SharkGPT/releases/latest/download/SharkGPT-update-x64.zip" target="_blank" rel="noopener">Télécharger la mise à jour <span aria-hidden="true">↓</span></a>
             <a class="button button-quiet" id="release-page" href="https://github.com/REDKILLYTY/SharkGPT/releases/latest" target="_blank" rel="noopener">Ouvrir la release <span aria-hidden="true">↗</span></a>

@@ -11,6 +11,10 @@ https://REDKILLYTY.github.io/SharkGPT/
 - app.js ouvre le menu mobile et lit la dernière release publiée sur GitHub pour afficher sa version et ses liens.
 - assets/shark-mark.png est le logo SharkGPT.
 
-Le site ne charge pas de police, d’outil d’analyse d’audience ni de script tiers. La seule requête automatique va vers l’API publique des releases GitHub pour afficher la version courante. Des liens de secours fonctionnent si l’API n’est pas disponible.
+Le chat du navigateur est une version distincte, **BETA v1.0.1 N**. Il utilise WebLLM et le modèle léger Qwen2.5 0.5B quantifié en WebGPU. Le modèle est chargé seulement lorsque le visiteur clique sur « Charger le modèle », puis mis en cache par le navigateur. Les questions ne sont pas envoyées à l’API de SharkGPT, mais le premier chargement télécharge les fichiers du moteur et du modèle depuis leurs hébergeurs. Le site ne peut pas imposer un pourcentage précis d’utilisation du GPU ou de la RAM ; il réduit la charge avec un petit modèle, un contexte de 2 048 tokens, des réponses limitées à 128 tokens et une libération après cinq minutes d’inactivité.
+
+La version affichée pour l’application Windows reste distincte et suit la dernière release GitHub (v1.2.9 actuellement). Le numéro de version bêta du site ne change pas avec les releases Windows.
+
+Le site ne charge aucune police ni aucun outil de mesure d’audience. Au chargement, il interroge l’API publique des releases GitHub pour afficher la version actuelle. WebLLM et les fichiers du modèle ne sont demandés qu’après le clic sur « Charger le modèle ».
 
 Le bouton de téléchargement vise SharkGPT-update-x64.zip, le paquet de mise à jour d’une installation existante. Le kit complet d’installation initial n’est pas joint à la release.
