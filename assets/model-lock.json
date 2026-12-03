@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "fallback": {
+    "model": "onnx-community/SmolLM2-135M-Instruct-ONNX",
+    "revision": "b8a5c0f183b78c55955a5364f610c36668b5e681",
+    "engine": "@huggingface/transformers 3.8.1 + ONNX Runtime Web 1.22.0-dev.20250409-89f8206ba4",
+    "format": "ONNX q4, WebAssembly CPU, one thread",
+    "approximateModelFileBytes": 180581125,
+    "downloadedFrom": "https://huggingface.co/onnx-community/SmolLM2-135M-Instruct-ONNX",
+    "servedByGitHubPages": false,
+    "weightIntegrityCheckedBySharkGPT": false,
+    "note": "The revision is pinned; the browser downloads model weights from Hugging Face on first use and may cache them."
+  },
+  "webgpu": {
+    "engine": "@mlc-ai/web-llm 0.2.89",
+    "modelFamily": "Qwen2.5 0.5B Instruct",
+    "weightIntegrity": "Configuration and tokenizer hashes are provided by the pinned WebLLM prebuilt catalog; model weight hashes are not included here."
+  }
+}

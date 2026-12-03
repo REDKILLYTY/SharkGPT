@@ -1,0 +1,17 @@
+[project]
+id = "replace-with-your-supabase-project-ref"
+
+[auth]
+enabled = true
+site_url = "https://redkillyty.github.io/SharkGPT/"
+additional_redirect_urls = ["https://redkillyty.github.io/SharkGPT/advanced.html"]
+jwt_expiry = 3600
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+double_confirm_changes = true
+secure_password_change = true
+
+[functions.quota]
+verify_jwt = true

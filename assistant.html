@@ -6,12 +6,12 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#071018">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' https://esm.run 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com https://esm.run https://huggingface.co https://*.huggingface.co https://hf.co https://*.hf.co https://raw.githubusercontent.com https://cdn-lfs.huggingface.co https://cas-bridge.xethub.hf.co https://cas-server.xethub.hf.co; worker-src 'self' blob:; upgrade-insecure-requests">
-  <meta name="description" content="SharkGPT Web, assistant textuel local en mode léger — BETA v1.0.3 N.">
-  <title>SharkGPT Web — BETA v1.0.3 N</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com https://huggingface.co https://*.huggingface.co https://hf.co https://*.hf.co https://raw.githubusercontent.com https://cdn-lfs.huggingface.co https://cas-bridge.xethub.hf.co https://cas-server.xethub.hf.co; worker-src 'self' blob:; upgrade-insecure-requests">
+  <meta name="description" content="SharkGPT Web, assistant textuel local en mode léger — BETA v1.1 N.">
+  <title>SharkGPT Web — BETA v1.1 N</title>
   <link rel="icon" type="image/png" href="assets/shark-mark.png">
-  <link rel="stylesheet" href="styles.css?v=beta-v1.0.3-n">
-  <script src="app.js?v=beta-v1.0.3-n" defer></script>
+  <link rel="stylesheet" href="styles.css?v=beta-v1.1-n">
+  <script src="app.js?v=beta-v1.1-n" defer></script>
 </head>
 <body class="assistant-page">
   <header class="full-chat-header">
@@ -21,8 +21,10 @@
     </a>
     <div class="full-chat-heading">
       <strong>Assistant web</strong>
-      <span>BETA v1.0.3 N · mode léger local</span>
+      <span>BETA v1.1 N · mode léger local</span>
     </div>
+    <a class="button button-outline full-chat-back" href="editions.html">Éditions</a>
+    <a class="button button-outline full-chat-back" href="errors.html">Codes d’erreur</a>
     <a class="button button-outline full-chat-back" href="index.html">Retour au site</a>
   </header>
 
@@ -31,12 +33,12 @@
       <div class="web-assistant-top">
         <div class="web-assistant-title">
           <span class="web-assistant-mark" aria-hidden="true">S</span>
-          <div><h1>SharkGPT · mode léger</h1><span>Qwen 0.5B quantifié · réponses courtes</span></div>
+          <div><h1>SharkGPT · mode léger</h1><span>WebGPU : Qwen 0.5B · secours CPU/WASM : SmolLM2 135M</span></div>
         </div>
-        <span class="web-beta-badge">BETA v1.0.3 N</span>
+        <span class="web-beta-badge">BETA v1.1 N</span>
       </div>
       <div class="web-assistant-notice">
-        <strong>Traitement local :</strong> à l’ouverture, SharkGPT choisit un modèle Qwen compatible et démarre son chargement. Le premier démarrage télécharge le moteur et le modèle, ensuite gardés dans le cache du navigateur. Les questions restent sur cet appareil. Le mode léger réduit les ressources, sans garantir un plafond exact de 30 %. Les réponses peuvent être inexactes.
+        <strong>Traitement local :</strong> à l’ouverture, SharkGPT essaie WebGPU puis utilise un vrai moteur WebAssembly sur processeur si aucun adaptateur GPU n’est disponible. Le secours CPU télécharge environ 181 Mo de modèle au premier usage. Les moteurs JavaScript et WASM sont hébergés avec le site ; les poids du modèle sont téléchargés depuis Hugging Face puis gardés dans le cache du navigateur. Les questions restent sur cet appareil. Le mode léger réduit les ressources, sans garantir un plafond exact de CPU, GPU ou RAM. Les réponses peuvent être inexactes.
       </div>
       <div class="web-assistant-actions">
         <button class="button button-primary" id="web-ai-start" type="button">Démarrer le modèle</button>
@@ -69,12 +71,12 @@
         <textarea id="web-ai-input" maxlength="1200" rows="2" placeholder="Écris une question simple…" disabled></textarea>
         <button class="button button-primary" id="web-ai-send" type="submit" disabled>Envoyer <span aria-hidden="true">↑</span></button>
       </form>
-      <div class="web-ai-footer"><span>Texte seulement · maximum 1 200 caractères par question</span><span>Libération automatique après 5 minutes sans activité</span></div>
+      <div class="web-ai-footer"><span>Texte seulement · maximum 1 200 caractères par question · <a href="errors.html">Codes d’erreur</a></span><span>Libération automatique après 5 minutes sans activité</span></div>
     </section>
   </main>
 
   <footer class="full-chat-footer">
-    <span>SharkGPT Web BETA v1.0.3 N</span>
+    <span>SharkGPT Web BETA v1.1 N</span>
     <span>Pour les outils avancés, ouvre l’application Windows.</span>
   </footer>
 </body>

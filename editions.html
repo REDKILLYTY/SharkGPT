@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#071018">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; upgrade-insecure-requests">
+  <meta name="description" content="Disponibilité et capacités vérifiées des éditions SharkGPT.">
+  <title>Éditions SharkGPT</title>
+  <link rel="icon" type="image/png" href="assets/shark-mark.png">
+  <link rel="stylesheet" href="styles.css?v=beta-v1.1-n">
+</head>
+<body class="editions-page">
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html" aria-label="SharkGPT, accueil">
+        <img src="assets/shark-mark.png" alt="">
+        <span>Shark<span class="brand-accent">GPT</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <a href="assistant.html">Assistant web</a>
+        <a href="errors.html">Codes d’erreur</a>
+        <a href="index.html#telecharger">Téléchargement</a>
+      </nav>
+      <a class="button button-small button-outline" href="index.html">Accueil</a>
+    </div>
+  </header>
+  <main class="container editions-main">
+    <section class="editions-intro">
+      <span class="eyebrow">SHARKGPT · ÉDITIONS</span>
+      <h1>Choisis ta version</h1>
+      <p>Cette page indique ce qui est disponible aujourd’hui. Une édition marquée « en préparation » n’a pas encore de téléchargement et ses fonctions ne sont pas présentées comme actives.</p>
+    </section>
+    <section class="edition-grid" aria-label="Éditions SharkGPT">
+      <article class="edition-card" id="web">
+        <h2>Web léger</h2>
+        <span class="edition-status">BETA v1.1 N · disponible</span>
+        <p>Chat textuel local dans le navigateur, avec WebGPU et repli WASM sur processeur.</p>
+        <ul>
+          <li>Modèle téléchargé au premier démarrage : environ 181 Mo pour le secours CPU.</li>
+          <li>Quota visiteur local de 1 000 tokens par jour, modifiable depuis le navigateur.</li>
+          <li>Pas d’analyse d’image, de recherche Internet ni d’édition de projet dans cette édition.</li>
+        </ul>
+        <a class="button button-primary" href="assistant.html">Ouvrir le chat</a>
+      </article>
+      <article class="edition-card" id="windows">
+        <h2>Windows</h2>
+        <span class="edition-status edition-status-unavailable">v1.3.0 · candidat non publié</span>
+        <p>L’application Windows actuelle reste téléchargeable via les versions publiées sur GitHub.</p>
+        <ul>
+          <li>Moteur local Ollama ; la carte graphique dépend du pilote et du modèle choisi.</li>
+          <li>Le projet ouvert peut être exploré en lecture seule ; l’éditeur multi-fichiers et l’export ZIP demandés ne sont pas encore prêts.</li>
+          <li>Le paquet v1.3.0 n’est pas annoncé comme disponible avant sa validation et sa publication.</li>
+        </ul>
+        <a class="button button-outline" href="https://github.com/REDKILLYTY/SharkGPT/releases" target="_blank" rel="noopener noreferrer">Voir les versions Windows</a>
+      </article>
+      <article class="edition-card" id="linux">
+        <h2>Linux</h2>
+        <span class="edition-status edition-status-unavailable">v1.0 · en préparation</span>
+        <p>Aucun paquet Linux (AppImage, DEB, RPM ou TAR.GZ) n’est publié dans cette mise à jour.</p>
+        <ul>
+          <li>Compatibilité Ubuntu, Debian, Mint, Fedora et Arch non validée.</li>
+          <li>Le programme Windows dépend d’un hôte WinForms/WebView2 et n’est pas un binaire Linux.</li>
+          <li>La disponibilité de l’accélération GPU dépendra des pilotes de chaque distribution.</li>
+        </ul>
+      </article>
+      <article class="edition-card" id="advanced">
+        <h2>Web Advanced</h2>
+        <span class="edition-status edition-status-unavailable">BETA v1.1 N · non activé</span>
+        <p>La connexion et le quota de compte ne sont pas actifs. Le mode Advanced reste donc indisponible.</p>
+        <ul>
+          <li>Le dépôt contient un brouillon Supabase, mais aucun projet n’est déployé.</li>
+          <li>Inscription, vérification e-mail, récupération de mot de passe, profil et quotas synchronisés non disponibles.</li>
+          <li>Aucune conversation ni image n’est envoyée à un service de compte depuis le mode léger.</li>
+        </ul>
+        <a class="button button-outline" href="docs/supabase-setup.md">Prérequis Supabase</a>
+      </article>
+    </section>
+    <section class="edition-comparison" aria-labelledby="edition-comparison-title">
+      <h2 id="edition-comparison-title">Comparaison des fonctions</h2>
+      <table>
+        <thead><tr><th>Fonction</th><th>Web léger</th><th>Windows</th><th>Linux</th><th>Web Advanced</th></tr></thead>
+        <tbody>
+          <tr><th>Dialogue IA local</th><td>Disponible</td><td>Disponible</td><td>Non publié</td><td>Non activé</td></tr>
+          <tr><th>Images</th><td>Non</td><td>Modèle multimodal requis</td><td>Non publié</td><td>Non activé</td></tr>
+          <tr><th>Recherche Web</th><td>Non</td><td>Recherche simple</td><td>Non publié</td><td>Non activé</td></tr>
+          <tr><th>Éditeur avec prévisualisation et export ZIP</th><td>Non</td><td>En lecture seule aujourd’hui</td><td>Non publié</td><td>Non activé</td></tr>
+          <tr><th>Compte et quota synchronisé</th><td>Non · quota local seulement</td><td>Comptes locaux</td><td>Non publié</td><td>Non activé</td></tr>
+          <tr><th>Plateforme</th><td>Navigateurs compatibles</td><td>Windows x64</td><td>Aucune distribution validée</td><td>Pas d’accès</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <p class="edition-note">Les quotas locaux peuvent être modifiés par l’utilisateur. Un quota synchronisé pour un moteur exécuté sur l’appareil ne peut pas être garanti contre la modification du client. L’état des fonctions est documenté dans <a href="README.md">README</a> et les codes d’erreur réservés sont signalés dans le <a href="errors.html">catalogue</a>.</p>
+  </main>
+  <footer class="site-footer error-catalog-footer">
+    <div class="container footer-bottom"><span>SharkGPT · Web BETA v1.1 N</span><span>Disponibilités vérifiées · 3 décembre 2026</span></div>
+  </footer>
+</body>
+</html>

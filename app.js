@@ -72,6 +72,7 @@ async function showLatestRelease() {
 if (document.querySelector('[data-app-version]')) showLatestRelease();
 
 const webAI = {
+  version: 'BETA v1.1 N',
   modelId16: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',
   modelId32: 'Qwen2.5-0.5B-Instruct-q4f32_1-MLC',
   modelIntegrity: {
@@ -98,8 +99,15 @@ const webAI = {
       onFailure: 'error',
     },
   },
-  packageUrl: 'https://esm.run/@mlc-ai/web-llm@0.2.89',
-  systemPrompt: 'Tu es SharkGPT Web, la version navigateur BETA v1.0.3 N. Réponds en français, simplement et brièvement, aux questions textuelles générales. Tu ne peux pas consulter Internet, lire des fichiers, analyser des images, piloter un logiciel ou agir dans Roblox Studio. Ne prétends jamais l’avoir fait. Si la demande nécessite ces fonctions, explique en une phrase qu’il faut utiliser l’application Windows. Dis quand tu n’es pas sûr.',
+  packageUrl: './assets/vendor/web-llm-0.2.89.mjs',
+  wasmPackageUrl: './assets/vendor/transformers-3.8.1.mjs',
+  wasmModelId: 'onnx-community/SmolLM2-135M-Instruct-ONNX',
+  wasmModelRevision: 'b8a5c0f183b78c55955a5364f610c36668b5e681',
+  wasmRuntime: {
+    mjs: './assets/vendor/ort-wasm-simd-threaded.mjs',
+    wasm: './assets/vendor/ort-wasm-simd-threaded.wasm',
+  },
+  systemPrompt: 'Tu es SharkGPT Web, la version navigateur BETA v1.1 N. Réponds en français, simplement et brièvement, aux questions textuelles générales. Tu ne peux pas consulter Internet, lire des fichiers, analyser des images, piloter un logiciel ou agir dans Roblox Studio. Ne prétends jamais l’avoir fait. Si la demande nécessite ces fonctions, explique en une phrase qu’il faut utiliser l’application Windows. Dis quand tu n’es pas sûr.',
   maxHistoryMessages: 6,
   maxOutputTokens: 128,
   dailyTokenLimit: 1000,
@@ -135,6 +143,30 @@ let webAIQuotaMemory = { date: '', used: 0, reservations: {} };
 function setWebAIStatus(message, state = 'idle') {
   if (webAIStatus) webAIStatus.textContent = message;
   if (webAIState) webAIState.dataset.state = state;
+}
+
+function webErrorCode(error) {
+  if (typeof error?.code === 'string' && /^SG-\d{3}$/.test(error.code)) return error.code;
+  const message = String(error?.message ?? error ?? '');
+  const rules = [
+    [/cors|cross[- ]origin|module script|script load/i, 'SG-051'],
+    [/content security policy|\bcsp\b/i, 'SG-451'],
+    [/integrity|sha-?256|hash mismatch/i, 'SG-452'],
+    [/quota|limite quotidienne|token/i, 'SG-350'],
+    [/secure context|contexte sécurisé|https/i, 'SG-401'],
+    [/webgpu|gpu adapter|gpu.*unavailable/i, 'SG-402'],
+    [/webassembly|\bwasm\b/i, 'SG-104'],
+    [/out of memory|mémoire|memory allocation/i, 'SG-150'],
+    [/model|modèle|onnx|tokenizer/i, 'SG-101'],
+    [/timeout|network|fetch failed|connexion/i, 'SG-050'],
+  ];
+  return rules.find(([pattern]) => pattern.test(message))?.[1] || 'SG-001';
+}
+
+function formatWebError(error) {
+  const message = String(error?.message ?? error ?? 'Une erreur SharkGPT est survenue.');
+  if (/\bSG-\d{3}\b/.test(message)) return message;
+  return `${message} · ${webErrorCode(error)}`;
 }
 
 function webAICurrentDay() {
@@ -285,49 +317,97 @@ async function loadWebAI() {
     updateWebAIQuotaUI();
     throw new Error('Tu as atteint la limite quotidienne de 1 000 tokens du mode visiteur.');
   }
-  if (!window.isSecureContext || !navigator.gpu) {
-    throw new Error('Ce navigateur ne propose pas WebGPU. Essaie Chrome ou Edge à jour.');
-  }
+  if (!window.isSecureContext) throw new Error('Ouvre SharkGPT sur une page HTTPS pour utiliser le moteur local.');
 
   webAIStart.disabled = true;
   webAIProgress.hidden = false;
   webAIProgress.value = 0;
-  webAIProgressText.textContent = 'Vérification de WebGPU…';
+  webAIProgressText.textContent = 'Choix du moteur compatible…';
   setWebAIStatus('Préparation du moteur', 'loading');
 
   webEngineLoading = (async () => {
-    const adapter = await navigator.gpu.requestAdapter();
-    if (!adapter) throw new Error('Aucun GPU compatible WebGPU n’a été trouvé.');
+    let adapter = null;
+    if (navigator.gpu?.requestAdapter) {
+      webAIProgressText.textContent = 'Vérification de WebGPU…';
+      try { adapter = await navigator.gpu.requestAdapter(); } catch { adapter = null; }
+    }
 
-    webAIProgressText.textContent = 'Chargement du moteur WebLLM…';
-    const { CreateMLCEngine, prebuiltAppConfig } = await import(webAI.packageUrl);
-    const modelId = adapter.features.has('shader-f16') ? webAI.modelId16 : webAI.modelId32;
-    const selectedModel = prebuiltAppConfig.model_list.find((item) => item.model_id === modelId);
-    if (!selectedModel) throw new Error('Le petit modèle choisi n’est plus présent dans cette version de WebLLM.');
-    const integrity = webAI.modelIntegrity[modelId];
-    if (!integrity) throw new Error('Aucune empreinte de sécurité n’est enregistrée pour ce modèle.');
+    if (adapter) {
+      webAIProgressText.textContent = 'Chargement du moteur WebGPU local…';
+      try {
+        const { CreateMLCEngine, prebuiltAppConfig } = await import(webAI.packageUrl);
+        const modelId = adapter.features.has('shader-f16') ? webAI.modelId16 : webAI.modelId32;
+        const selectedModel = prebuiltAppConfig.model_list.find((item) => item.model_id === modelId);
+        if (!selectedModel) throw new Error('Le petit modèle WebGPU choisi n’est pas présent dans cette version.');
+        const integrity = webAI.modelIntegrity[modelId];
+        if (!integrity) throw new Error('Aucune empreinte de sécurité n’est enregistrée pour ce modèle.');
 
-    const appConfig = {
-      ...prebuiltAppConfig,
-      cacheBackend: 'cache',
-      model_list: [{
-        ...selectedModel,
-        integrity,
-        overrides: { ...selectedModel.overrides, context_window_size: 2048 },
-      }],
+        const appConfig = {
+          ...prebuiltAppConfig,
+          cacheBackend: 'cache',
+          model_list: [{
+            ...selectedModel,
+            integrity,
+            overrides: { ...selectedModel.overrides, context_window_size: 2048 },
+          }],
+        };
+
+        const engine = await CreateMLCEngine(modelId, {
+          appConfig,
+          initProgressCallback: (progress) => {
+            const text = progress?.text || 'Téléchargement du modèle…';
+            if (webAIProgressText) webAIProgressText.textContent = text;
+            if (webAIStatus) webAIStatus.textContent = 'Chargement du modèle WebGPU';
+            if (webAIState) webAIState.dataset.state = 'loading';
+            const match = text.match(/(\d+(?:\.\d+)?)\s*%/);
+            if (match && webAIProgress) webAIProgress.value = Math.min(100, Number(match[1]));
+          },
+        });
+        return {
+          backend: 'webgpu',
+          chat: engine.chat,
+          unload: () => engine.unload(),
+        };
+      } catch (error) {
+        const message = String(error?.message ?? error);
+        if (/integrity|checksum|sha-?256|hash mismatch|http\s+\d{3}|failed to fetch|network|offline/i.test(message)) throw error;
+        console.warn('SharkGPT WebGPU indisponible; essai du moteur CPU/WASM.', error);
+        webAIProgressText.textContent = 'WebGPU n’a pas pu démarrer · passage au moteur CPU/WASM…';
+      }
+    }
+
+    if (typeof WebAssembly === 'undefined') throw new Error('WebGPU est absent et ce navigateur ne prend pas en charge WebAssembly.');
+    webAIProgressText.textContent = 'WebGPU indisponible · chargement du secours CPU/WASM (modèle d’environ 180 Mo)…';
+    setWebAIStatus('Préparation du moteur CPU/WASM', 'loading');
+    const { env, pipeline } = await import(webAI.wasmPackageUrl);
+    env.useBrowserCache = true;
+    env.allowRemoteModels = true;
+    env.backends.onnx.wasm.numThreads = 1;
+    env.backends.onnx.wasm.proxy = false;
+    env.backends.onnx.wasm.wasmPaths = {
+      mjs: new URL(webAI.wasmRuntime.mjs, document.baseURI).href,
+      wasm: new URL(webAI.wasmRuntime.wasm, document.baseURI).href,
     };
-
-    return CreateMLCEngine(modelId, {
-      appConfig,
-      initProgressCallback: (progress) => {
-        const text = progress?.text || 'Téléchargement du modèle…';
-        if (webAIProgressText) webAIProgressText.textContent = text;
-        if (webAIStatus) webAIStatus.textContent = 'Chargement du modèle';
-        if (webAIState) webAIState.dataset.state = 'loading';
-        const match = text.match(/(\d+(?:\.\d+)?)\s*%/);
-        if (match && webAIProgress) webAIProgress.value = Math.min(100, Number(match[1]));
+    const generator = await pipeline('text-generation', webAI.wasmModelId, {
+      revision: webAI.wasmModelRevision,
+      dtype: 'q4',
+      device: 'wasm',
+      progress_callback: (progress) => {
+        if (progress?.status === 'progress' && Number.isFinite(progress.progress)) {
+          webAIProgress.value = Math.max(0, Math.min(100, progress.progress));
+          webAIProgressText.textContent = `${progress.file || 'Téléchargement du modèle CPU'} · ${Math.round(progress.progress)} %`;
+        } else if (progress?.status === 'done') {
+          webAIProgressText.textContent = `Fichier prêt · ${progress.file || ''}`;
+        }
       },
     });
+    return {
+      backend: 'wasm',
+      generator,
+      unload: async () => {
+        try { await generator.model?.dispose?.(); } catch { /* Le navigateur libère le contexte à la fermeture de la page. */ }
+      },
+    };
   })();
 
   try {
@@ -337,7 +417,7 @@ async function loadWebAI() {
     webAIStart.textContent = 'Modèle prêt';
     webAIProgress.hidden = true;
     webAIProgressText.textContent = '';
-    setWebAIStatus('Moteur local prêt', 'ready');
+    setWebAIStatus(webEngine.backend === 'wasm' ? 'Moteur local prêt · CPU/WASM' : 'Moteur local prêt · WebGPU', 'ready');
     webAIInput.focus();
     scheduleWebAIUnload();
     updateWebAIQuotaUI();
@@ -380,7 +460,7 @@ webAIStart?.addEventListener('click', async () => {
   try {
     await loadWebAI();
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Le modèle local n’a pas pu démarrer.';
+    const message = formatWebError(error instanceof Error ? error : 'Le modèle local n’a pas pu démarrer.');
     setWebAIStatus(message, 'error');
     addWebAIMessage('assistant', message);
   }
@@ -424,7 +504,7 @@ webAIForm?.addEventListener('submit', async (event) => {
   if (!reservation.count) {
     webAIGenerating = false;
     updateWebAIQuotaUI();
-    setWebAIStatus('Limite visiteur atteinte', 'error');
+    setWebAIStatus('Limite visiteur atteinte · SG-350', 'error');
     webAIClear.disabled = false;
     webAIRelease.disabled = !webEngine;
     return;
@@ -442,26 +522,55 @@ webAIForm?.addEventListener('submit', async (event) => {
   const pending = addWebAIMessage('assistant', 'Je réfléchis…');
 
   try {
-    const response = await webEngine.chat.completions.create({
-      messages: [{ role: 'system', content: webAI.systemPrompt }, ...webAIHistory],
-      max_tokens: outputTokenBudget,
-      temperature: 0.5,
-      top_p: 0.85,
-    });
-    const answer = response.choices?.[0]?.message?.content?.trim() || 'Je n’ai pas réussi à formuler une réponse. Essaie une question plus courte.';
+    let answer = '';
+    let reportedTokens = 0;
+    if (webEngine.backend === 'webgpu') {
+      const response = await webEngine.chat.completions.create({
+        messages: [{ role: 'system', content: webAI.systemPrompt }, ...webAIHistory],
+        max_tokens: outputTokenBudget,
+        temperature: 0.5,
+        top_p: 0.85,
+      });
+      answer = response.choices?.[0]?.message?.content?.trim() || '';
+      reportedTokens = Number(response.usage?.completion_tokens);
+    } else {
+      const messages = [{ role: 'system', content: webAI.systemPrompt }, ...webAIHistory];
+      const prompt = await webEngine.generator.tokenizer.apply_chat_template(messages, {
+        tokenize: false,
+        add_generation_prompt: true,
+      });
+      const result = await webEngine.generator(prompt, {
+        max_new_tokens: outputTokenBudget,
+        do_sample: false,
+        return_full_text: false,
+      });
+      answer = result?.[0]?.generated_text?.trim() || '';
+      try {
+        const inputIds = webEngine.generator.tokenizer(answer, { add_special_tokens: false })?.input_ids;
+        reportedTokens = Number(inputIds?.size ?? inputIds?.data?.length ?? inputIds?.length ?? 0);
+      } catch { /* Le compteur retombe sur une estimation texte si le tokenizer ne fournit pas son encodage. */ }
+    }
+    answer ||= 'Je n’ai pas réussi à formuler une réponse. Essaie une question plus courte.';
     if (pending) pending.querySelector('p').textContent = answer;
-    const reportedTokens = Number(response.usage?.completion_tokens);
     const estimatedTokens = Math.max(1, Math.ceil(new TextEncoder().encode(answer).length / 3));
-    const usedTokens = Number.isFinite(reportedTokens) && reportedTokens > 0 ? reportedTokens : estimatedTokens;
+    const hasExactTokenCount = Number.isFinite(reportedTokens) && reportedTokens > 0;
+    const usedTokens = hasExactTokenCount ? reportedTokens : estimatedTokens;
     await settleWebAIQuotaReservation(reservation.id, Math.min(outputTokenBudget, usedTokens));
+    if (pending) {
+      const cost = document.createElement('small');
+      cost.className = 'web-message-cost';
+      cost.textContent = `${hasExactTokenCount ? '' : '≈ '}${Math.min(outputTokenBudget, usedTokens)} token${usedTokens === 1 ? '' : 's'} généré${usedTokens === 1 ? '' : 's'}`;
+      pending.append(cost);
+    }
     webAIHistory.push({ role: 'assistant', content: answer });
     webAIHistory = webAIHistory.slice(-webAI.maxHistoryMessages);
-    setWebAIStatus('Moteur local prêt', 'ready');
+    setWebAIStatus(webEngine.backend === 'wasm' ? 'Moteur local prêt · CPU/WASM' : 'Moteur local prêt · WebGPU', 'ready');
   } catch (error) {
     await settleWebAIQuotaReservation(reservation.id, 0);
     if (webAIHistory.at(-1)?.role === 'user') webAIHistory.pop();
-    if (pending) pending.querySelector('p').textContent = 'La réponse a échoué. Libère la mémoire, puis recharge le modèle pour réessayer.';
-    setWebAIStatus('Erreur pendant la génération', 'error');
+    const diagnostic = formatWebError(error);
+    if (pending) pending.querySelector('p').textContent = 'La réponse a échoué · ' + diagnostic;
+    setWebAIStatus(diagnostic, 'error');
     console.error('SharkGPT Web generation failed', error);
   } finally {
     webAIGenerating = false;
