@@ -22,6 +22,9 @@ async function showLatestRelease() {
     const response = await fetch('https://api.github.com/repos/REDKILLYTY/SharkGPT/releases/latest', {
       headers: { Accept: 'application/vnd.github+json' },
       cache: 'no-store',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      redirect: 'error',
     });
     if (!response.ok) return;
 
@@ -34,15 +37,26 @@ async function showLatestRelease() {
     });
 
     const releaseLink = document.querySelector('#release-page');
-    if (release.html_url && releaseLink) releaseLink.href = release.html_url;
+    const safeGitHubURL = (value) => {
+      try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && url.hostname === 'github.com' ? url.href : '';
+      } catch {
+        return '';
+      }
+    };
+    const safeReleaseURL = safeGitHubURL(release.html_url);
+    if (safeReleaseURL && releaseLink) releaseLink.href = safeReleaseURL;
 
     const assets = Array.isArray(release.assets) ? release.assets : [];
     const update = assets.find((asset) => asset.name === 'SharkGPT-update-x64.zip');
     const manifest = assets.find((asset) => asset.name === 'SharkGPT-update.json');
     const updateLink = document.querySelector('#update-download');
     const manifestLink = document.querySelector('#manifest-download');
-    if (update?.browser_download_url && updateLink) updateLink.href = update.browser_download_url;
-    if (manifest?.browser_download_url && manifestLink) manifestLink.href = manifest.browser_download_url;
+    const safeUpdateURL = safeGitHubURL(update?.browser_download_url);
+    const safeManifestURL = safeGitHubURL(manifest?.browser_download_url);
+    if (safeUpdateURL && updateLink) updateLink.href = safeUpdateURL;
+    if (safeManifestURL && manifestLink) manifestLink.href = safeManifestURL;
 
     const dateNode = document.querySelector('[data-release-date]');
     if (release.published_at && dateNode) {
@@ -60,12 +74,37 @@ if (document.querySelector('[data-app-version]')) showLatestRelease();
 const webAI = {
   modelId16: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',
   modelId32: 'Qwen2.5-0.5B-Instruct-q4f32_1-MLC',
+  modelIntegrity: {
+    'Qwen2.5-0.5B-Instruct-q4f16_1-MLC': {
+      config: 'sha256-VDnAO99O58/g+Kl6ZYgBiwFE3BKAxxu66ihTzbq4dLk=',
+      model_lib: 'sha256-KiA6qSgARP1LbSecLIvz7xHp5FBDW5c+9JTl1GHk8t0=',
+      tokenizer: {
+        'tokenizer.json': 'sha256-wDghF+oynN8JcEETL21zWSS2l5JNb2/DlFcT6WzodTk=',
+        'tokenizer_config.json': 'sha256-UhRgDuRcoviHzi7t6JEDeKARHqmdZXQovLzpR3jmWpI=',
+        'vocab.json': 'sha256-yhDX6fs+0YV13R4neiV5wW0QjjLydDloSvoOELFECRA=',
+        'merges.txt': 'sha256-WZurVAdQiHdLFzP96GXVvXR8vMelR8W8EmEOh04m9eM=',
+      },
+      onFailure: 'error',
+    },
+    'Qwen2.5-0.5B-Instruct-q4f32_1-MLC': {
+      config: 'sha256-asELWAWyLILxhn2b5hUw0DdV6HQcK3M18SD/ocFa6PE=',
+      model_lib: 'sha256-a6i4+Fvi6G98oWRU0Zm/yD5nLsAQ9PbiZSQMIlBfWCk=',
+      tokenizer: {
+        'tokenizer.json': 'sha256-wDghF+oynN8JcEETL21zWSS2l5JNb2/DlFcT6WzodTk=',
+        'tokenizer_config.json': 'sha256-UhRgDuRcoviHzi7t6JEDeKARHqmdZXQovLzpR3jmWpI=',
+        'vocab.json': 'sha256-yhDX6fs+0YV13R4neiV5wW0QjjLydDloSvoOELFECRA=',
+        'merges.txt': 'sha256-WZurVAdQiHdLFzP96GXVvXR8vMelR8W8EmEOh04m9eM=',
+      },
+      onFailure: 'error',
+    },
+  },
   packageUrl: 'https://esm.run/@mlc-ai/web-llm@0.2.89',
-  systemPrompt: 'Tu es SharkGPT Web, la version navigateur BETA v1.0.2 N. Réponds en français, simplement et brièvement, aux questions textuelles générales. Tu ne peux pas consulter Internet, lire des fichiers, analyser des images, piloter un logiciel ou agir dans Roblox Studio. Ne prétends jamais l’avoir fait. Si la demande nécessite ces fonctions, explique en une phrase qu’il faut utiliser l’application Windows. Dis quand tu n’es pas sûr.',
+  systemPrompt: 'Tu es SharkGPT Web, la version navigateur BETA v1.0.3 N. Réponds en français, simplement et brièvement, aux questions textuelles générales. Tu ne peux pas consulter Internet, lire des fichiers, analyser des images, piloter un logiciel ou agir dans Roblox Studio. Ne prétends jamais l’avoir fait. Si la demande nécessite ces fonctions, explique en une phrase qu’il faut utiliser l’application Windows. Dis quand tu n’es pas sûr.',
   maxHistoryMessages: 6,
   maxOutputTokens: 128,
-  dailyTokenLimit: 10000,
-  quotaStorageKey: 'sharkgpt-web-daily-generated-tokens-v1',
+  dailyTokenLimit: 1000,
+  quotaStorageKey: 'sharkgpt-web-daily-generated-tokens-v2',
+  legacyQuotaStorageKey: 'sharkgpt-web-daily-generated-tokens-v1',
   idleUnloadMs: 5 * 60 * 1000,
 };
 
@@ -91,7 +130,7 @@ let webAIHistory = [];
 let webAIGenerating = false;
 let webAIIdleTimer = null;
 let webAIQuotaResetTimer = null;
-let webAIQuotaMemory = { date: '', used: 0 };
+let webAIQuotaMemory = { date: '', used: 0, reservations: {} };
 
 function setWebAIStatus(message, state = 'idle') {
   if (webAIStatus) webAIStatus.textContent = message;
@@ -105,27 +144,79 @@ function webAICurrentDay() {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
-function getWebAIQuota() {
+function readWebAIQuotaRecord() {
   const date = webAICurrentDay();
-  let used = webAIQuotaMemory.date === date ? webAIQuotaMemory.used : 0;
+  let record = webAIQuotaMemory.date === date ? webAIQuotaMemory : { date, used: 0, reservations: {} };
   try {
-    const saved = JSON.parse(localStorage.getItem(webAI.quotaStorageKey) || 'null');
-    if (saved?.date === date && Number.isFinite(saved.used)) used = Math.max(0, Math.min(webAI.dailyTokenLimit, saved.used));
-    else if (saved?.date !== date) localStorage.setItem(webAI.quotaStorageKey, JSON.stringify({ date, used: 0 }));
+    const raw = localStorage.getItem(webAI.quotaStorageKey);
+    let saved = raw ? JSON.parse(raw) : null;
+    if (!saved) {
+      const legacy = JSON.parse(localStorage.getItem(webAI.legacyQuotaStorageKey) || 'null');
+      if (legacy?.date === date && Number.isFinite(legacy.used)) {
+        saved = { date, used: Math.min(webAI.dailyTokenLimit, Math.max(0, Math.floor(legacy.used))), reservations: {} };
+        localStorage.setItem(webAI.quotaStorageKey, JSON.stringify(saved));
+      }
+    }
+    if (saved?.date === date && Number.isFinite(saved.used)) record = saved;
+    else if (saved?.date !== date) {
+      record = { date, used: 0, reservations: {} };
+      localStorage.setItem(webAI.quotaStorageKey, JSON.stringify(record));
+    }
   } catch {
-    // Le compteur garde une valeur de session si le stockage du navigateur est indisponible.
+    // Sans stockage, la limite ne dure que dans cet onglet : le site ne peut pas garantir un quota anti-contournement.
   }
-  webAIQuotaMemory = { date, used };
-  return { date, used, remaining: Math.max(0, webAI.dailyTokenLimit - used) };
+  record.used = Math.min(webAI.dailyTokenLimit, Math.max(0, Math.floor(Number(record.used) || 0)));
+  record.reservations = record.reservations && typeof record.reservations === 'object' ? record.reservations : {};
+  for (const [id, reservation] of Object.entries(record.reservations)) {
+    if (!Number.isFinite(reservation?.expiresAt) || reservation.expiresAt <= Date.now() || !Number.isFinite(reservation?.tokens)) delete record.reservations[id];
+  }
+  webAIQuotaMemory = record;
+  return record;
 }
 
-function addWebAIQuotaTokens(tokenCount) {
-  const quota = getWebAIQuota();
-  const tokens = Math.max(0, Math.floor(Number(tokenCount) || 0));
-  const next = { date: quota.date, used: Math.min(webAI.dailyTokenLimit, quota.used + tokens) };
-  webAIQuotaMemory = next;
-  try { localStorage.setItem(webAI.quotaStorageKey, JSON.stringify(next)); } catch { /* Le compteur reste actif pour cet onglet. */ }
-  return getWebAIQuota();
+function saveWebAIQuotaRecord(record) {
+  webAIQuotaMemory = record;
+  try { localStorage.setItem(webAI.quotaStorageKey, JSON.stringify(record)); } catch { /* Limite de secours dans cet onglet seulement. */ }
+}
+
+function getWebAIQuota() {
+  const record = readWebAIQuotaRecord();
+  const reserved = Object.values(record.reservations).reduce((sum, item) => sum + Math.max(0, Math.floor(item.tokens)), 0);
+  const used = Math.min(webAI.dailyTokenLimit, record.used + reserved);
+  return { date: record.date, used, remaining: Math.max(0, webAI.dailyTokenLimit - used) };
+}
+
+async function withWebAIQuotaLock(task) {
+  if (navigator.locks?.request) return navigator.locks.request('sharkgpt-web-visitor-quota', { mode: 'exclusive' }, task);
+  return task();
+}
+
+async function reserveWebAIQuotaTokens(tokenCount) {
+  return withWebAIQuotaLock(() => {
+    const record = readWebAIQuotaRecord();
+    const reserved = Object.values(record.reservations).reduce((sum, item) => sum + Math.max(0, Math.floor(item.tokens)), 0);
+    const count = Math.max(0, Math.min(Math.floor(Number(tokenCount) || 0), webAI.dailyTokenLimit - record.used - reserved));
+    if (!count) return { id: '', count: 0 };
+    const id = crypto.randomUUID();
+    record.reservations[id] = { tokens: count, expiresAt: Date.now() + 15 * 60 * 1000 };
+    saveWebAIQuotaRecord(record);
+    return { id, count };
+  });
+}
+
+async function settleWebAIQuotaReservation(id, tokenCount = 0) {
+  if (!id) return getWebAIQuota();
+  return withWebAIQuotaLock(() => {
+    const record = readWebAIQuotaRecord();
+    const reservation = record.reservations[id];
+    if (reservation) {
+      delete record.reservations[id];
+      const actual = Math.max(0, Math.min(reservation.tokens, Math.floor(Number(tokenCount) || 0)));
+      record.used = Math.min(webAI.dailyTokenLimit, record.used + actual);
+      saveWebAIQuotaRecord(record);
+    }
+    return getWebAIQuota();
+  });
 }
 
 function scheduleWebAIQuotaReset() {
@@ -144,7 +235,7 @@ function updateWebAIQuotaUI() {
   const formatter = new Intl.NumberFormat('fr-FR');
   if (webAIQuotaLabel) webAIQuotaLabel.textContent = `${formatter.format(quota.used)} / ${formatter.format(webAI.dailyTokenLimit)} tokens générés`;
   if (webAIQuotaProgress) webAIQuotaProgress.value = quota.used;
-  if (webAIQuotaReset) webAIQuotaReset.textContent = 'Réinitialisation à minuit, heure locale · compteur de ce navigateur';
+  if (webAIQuotaReset) webAIQuotaReset.textContent = 'Remis à zéro à minuit · compteur local à ce navigateur';
   if (webAILimitNotice) webAILimitNotice.hidden = quota.remaining > 0;
   if (webAIInput) webAIInput.disabled = !webEngine || quota.remaining <= 0;
   if (webAIStart && !webEngineLoading) webAIStart.disabled = Boolean(webEngine) || quota.remaining <= 0;
@@ -192,7 +283,7 @@ async function loadWebAI() {
   if (webEngineLoading) return webEngineLoading;
   if (getWebAIQuota().remaining <= 0) {
     updateWebAIQuotaUI();
-    throw new Error('Tu as atteint la limite quotidienne de 10 000 tokens générés sur le site.');
+    throw new Error('Tu as atteint la limite quotidienne de 1 000 tokens du mode visiteur.');
   }
   if (!window.isSecureContext || !navigator.gpu) {
     throw new Error('Ce navigateur ne propose pas WebGPU. Essaie Chrome ou Edge à jour.');
@@ -213,12 +304,15 @@ async function loadWebAI() {
     const modelId = adapter.features.has('shader-f16') ? webAI.modelId16 : webAI.modelId32;
     const selectedModel = prebuiltAppConfig.model_list.find((item) => item.model_id === modelId);
     if (!selectedModel) throw new Error('Le petit modèle choisi n’est plus présent dans cette version de WebLLM.');
+    const integrity = webAI.modelIntegrity[modelId];
+    if (!integrity) throw new Error('Aucune empreinte de sécurité n’est enregistrée pour ce modèle.');
 
     const appConfig = {
       ...prebuiltAppConfig,
       cacheBackend: 'cache',
       model_list: [{
         ...selectedModel,
+        integrity,
         overrides: { ...selectedModel.overrides, context_window_size: 2048 },
       }],
     };
@@ -274,7 +368,7 @@ async function releaseWebAI(status = 'Moteur local arrêté') {
   if (webAIRelease) webAIRelease.disabled = true;
   if (webAIStart) {
     webAIStart.disabled = false;
-    webAIStart.textContent = 'Charger le modèle';
+    webAIStart.textContent = 'Démarrer le modèle';
   }
   if (webAIProgress) webAIProgress.hidden = true;
   if (webAIProgressText) webAIProgressText.textContent = '';
@@ -310,21 +404,37 @@ webAIInput?.addEventListener('input', () => {
 webAIForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!webEngine || webAIGenerating) return;
-  const question = webAIInput.value.trim();
+  const question = webAIInput.value.trim().slice(0, 1200);
   if (!question) return;
-  const quotaAtStart = getWebAIQuota();
-  if (quotaAtStart.remaining <= 0) {
-    updateWebAIQuotaUI();
-    setWebAIStatus('Limite quotidienne atteinte', 'error');
+  webAIGenerating = true;
+  webAISend.disabled = true;
+  webAIClear.disabled = true;
+  webAIRelease.disabled = true;
+  let reservation;
+  try {
+    reservation = await reserveWebAIQuotaTokens(webAI.maxOutputTokens);
+  } catch {
+    webAIGenerating = false;
+    setWebAIStatus('Impossible de réserver le quota local', 'error');
+    updateWebAISendButton();
+    webAIClear.disabled = false;
+    webAIRelease.disabled = !webEngine;
     return;
   }
-  const outputTokenBudget = Math.min(webAI.maxOutputTokens, quotaAtStart.remaining);
+  if (!reservation.count) {
+    webAIGenerating = false;
+    updateWebAIQuotaUI();
+    setWebAIStatus('Limite visiteur atteinte', 'error');
+    webAIClear.disabled = false;
+    webAIRelease.disabled = !webEngine;
+    return;
+  }
+  const outputTokenBudget = reservation.count;
 
   webAIHistory.push({ role: 'user', content: question });
   while (webAIHistory.length > webAI.maxHistoryMessages) webAIHistory.splice(0, 2);
   addWebAIMessage('user', question);
   webAIInput.value = '';
-  webAIGenerating = true;
   webAISend.disabled = true;
   webAIRelease.disabled = true;
   webAIClear.disabled = true;
@@ -343,11 +453,12 @@ webAIForm?.addEventListener('submit', async (event) => {
     const reportedTokens = Number(response.usage?.completion_tokens);
     const estimatedTokens = Math.max(1, Math.ceil(new TextEncoder().encode(answer).length / 3));
     const usedTokens = Number.isFinite(reportedTokens) && reportedTokens > 0 ? reportedTokens : estimatedTokens;
-    addWebAIQuotaTokens(Math.min(outputTokenBudget, usedTokens));
+    await settleWebAIQuotaReservation(reservation.id, Math.min(outputTokenBudget, usedTokens));
     webAIHistory.push({ role: 'assistant', content: answer });
     webAIHistory = webAIHistory.slice(-webAI.maxHistoryMessages);
     setWebAIStatus('Moteur local prêt', 'ready');
   } catch (error) {
+    await settleWebAIQuotaReservation(reservation.id, 0);
     if (webAIHistory.at(-1)?.role === 'user') webAIHistory.pop();
     if (pending) pending.querySelector('p').textContent = 'La réponse a échoué. Libère la mémoire, puis recharge le modèle pour réessayer.';
     setWebAIStatus('Erreur pendant la génération', 'error');
@@ -363,3 +474,9 @@ webAIForm?.addEventListener('submit', async (event) => {
 });
 
 if (webAIQuotaProgress) updateWebAIQuotaUI();
+
+window.addEventListener('storage', (event) => {
+  if (event.key === webAI.quotaStorageKey || event.key === webAI.legacyQuotaStorageKey) updateWebAIQuotaUI();
+});
+
+if (webAIStart) window.setTimeout(() => webAIStart.click(), 0);

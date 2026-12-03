@@ -1,0 +1,5 @@
+Contact: https://github.com/REDKILLYTY/SharkGPT/security/advisories/new
+Policy: https://github.com/REDKILLYTY/SharkGPT/blob/main/SECURITY.md
+Preferred-Languages: fr
+Canonical: https://redkillyty.github.io/SharkGPT/.well-known/security.txt
+Expires: 2027-12-03T00:00:00.000Z

@@ -5,11 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#071018">
-  <meta name="description" content="SharkGPT Web, assistant textuel local en mode léger — BETA v1.0.2 N.">
-  <title>SharkGPT Web — BETA v1.0.2 N</title>
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' https://esm.run 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com https://esm.run https://huggingface.co https://*.huggingface.co https://hf.co https://*.hf.co https://raw.githubusercontent.com https://cdn-lfs.huggingface.co https://cas-bridge.xethub.hf.co https://cas-server.xethub.hf.co; worker-src 'self' blob:; upgrade-insecure-requests">
+  <meta name="description" content="SharkGPT Web, assistant textuel local en mode léger — BETA v1.0.3 N.">
+  <title>SharkGPT Web — BETA v1.0.3 N</title>
   <link rel="icon" type="image/png" href="assets/shark-mark.png">
-  <link rel="stylesheet" href="styles.css?v=beta-v1.0.2-n">
-  <script src="app.js?v=beta-v1.0.2-n" defer></script>
+  <link rel="stylesheet" href="styles.css?v=beta-v1.0.3-n">
+  <script src="app.js?v=beta-v1.0.3-n" defer></script>
 </head>
 <body class="assistant-page">
   <header class="full-chat-header">
@@ -19,7 +21,7 @@
     </a>
     <div class="full-chat-heading">
       <strong>Assistant web</strong>
-      <span>BETA v1.0.2 N · mode léger local</span>
+      <span>BETA v1.0.3 N · mode léger local</span>
     </div>
     <a class="button button-outline full-chat-back" href="index.html">Retour au site</a>
   </header>
@@ -31,32 +33,32 @@
           <span class="web-assistant-mark" aria-hidden="true">S</span>
           <div><h1>SharkGPT · mode léger</h1><span>Qwen 0.5B quantifié · réponses courtes</span></div>
         </div>
-        <span class="web-beta-badge">BETA v1.0.2 N</span>
+        <span class="web-beta-badge">BETA v1.0.3 N</span>
       </div>
       <div class="web-assistant-notice">
-        <strong>Traitement local :</strong> le navigateur télécharge le moteur et le modèle au premier lancement, puis les garde dans son cache. Les questions restent dans cette page. Le mode léger réduit les ressources, sans pouvoir garantir un plafond exact de 30 %. Les réponses peuvent être inexactes.
+        <strong>Traitement local :</strong> à l’ouverture, SharkGPT choisit un modèle Qwen compatible et démarre son chargement. Le premier démarrage télécharge le moteur et le modèle, ensuite gardés dans le cache du navigateur. Les questions restent sur cet appareil. Le mode léger réduit les ressources, sans garantir un plafond exact de 30 %. Les réponses peuvent être inexactes.
       </div>
       <div class="web-assistant-actions">
-        <button class="button button-primary" id="web-ai-start" type="button">Charger le modèle</button>
+        <button class="button button-primary" id="web-ai-start" type="button">Démarrer le modèle</button>
         <button class="button button-outline" id="web-ai-release" type="button" disabled>Libérer la mémoire</button>
         <button class="button button-quiet" id="web-ai-clear" type="button">Effacer la discussion</button>
       </div>
       <div class="web-ai-status-row">
-        <span class="web-ai-state" id="web-ai-state" data-state="idle"><i></i><span id="web-ai-status" role="status" aria-live="polite">Moteur non chargé</span></span>
+        <span class="web-ai-state" id="web-ai-state" data-state="idle"><i></i><span id="web-ai-status" role="status" aria-live="polite">Préparation automatique du moteur…</span></span>
         <span class="web-ai-progress-text" id="web-ai-progress-text"></span>
       </div>
       <progress class="web-ai-progress" id="web-ai-progress" max="100" value="0" aria-label="Progression du chargement du modèle" hidden></progress>
-      <section class="web-ai-quota" aria-label="Limite quotidienne de tokens générés">
-        <div class="web-ai-quota-top"><strong>Quota quotidien du site</strong><span id="web-ai-quota-label">0 / 10 000 tokens générés</span></div>
-        <progress id="web-ai-quota-progress" max="10000" value="0" aria-label="Tokens générés aujourd’hui"></progress>
+      <section class="web-ai-quota" aria-label="Limite quotidienne du mode visiteur">
+        <div class="web-ai-quota-top"><strong>Mode visiteur · quota quotidien</strong><span id="web-ai-quota-label">0 / 1 000 tokens générés</span></div>
+        <progress id="web-ai-quota-progress" max="1000" value="0" aria-label="Tokens générés aujourd’hui"></progress>
         <div class="web-ai-quota-bottom">
-          <span id="web-ai-quota-reset">Réinitialisation à minuit, heure locale · compteur de ce navigateur</span>
-          <a class="web-ai-quota-app" href="https://github.com/REDKILLYTY/SharkGPT/releases/latest" target="_blank" rel="noopener">Installer SharkGPT Windows pour continuer sans ce quota ↗</a>
+          <span id="web-ai-quota-reset">Remis à zéro à minuit · compteur local à ce navigateur</span>
+          <span class="web-ai-quota-app">Les 5 000 tokens/jour avec compte seront actifs après la mise en place d’un serveur d’authentification.</span>
         </div>
       </section>
       <div class="web-ai-limit-notice" id="web-ai-limit-notice" role="status" aria-live="polite" hidden>
         <strong>Limite quotidienne atteinte</strong>
-        <span>Tu as utilisé les 10 000 tokens de réponse du site aujourd’hui. Le compteur revient à zéro à minuit, heure locale.</span>
+        <span>Tu as utilisé les 1 000 tokens du mode visiteur aujourd’hui. Le compteur revient à zéro à minuit, heure locale.</span>
         <a href="https://github.com/REDKILLYTY/SharkGPT/releases/latest" target="_blank" rel="noopener">Consulter SharkGPT Windows sur GitHub pour continuer sans le quota du site ↗</a>
       </div>
       <div class="web-ai-messages web-ai-messages-full" id="web-ai-messages" role="log" aria-live="polite" aria-relevant="additions text">
@@ -72,7 +74,7 @@
   </main>
 
   <footer class="full-chat-footer">
-    <span>SharkGPT Web BETA v1.0.2 N</span>
+    <span>SharkGPT Web BETA v1.0.3 N</span>
     <span>Pour les outils avancés, ouvre l’application Windows.</span>
   </footer>
 </body>

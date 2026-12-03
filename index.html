@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#071018">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' https://esm.run 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com https://esm.run https://huggingface.co https://*.huggingface.co https://hf.co https://*.hf.co https://raw.githubusercontent.com https://cdn-lfs.huggingface.co https://cas-bridge.xethub.hf.co https://cas-server.xethub.hf.co; worker-src 'self' blob:; upgrade-insecure-requests">
   <meta name="description" content="SharkGPT est un assistant local pour créer des jeux : code, analyse de projet, Roblox Studio et création de médias sur Windows.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="SharkGPT — Ton atelier de jeu, en local">
@@ -12,8 +14,8 @@
   <meta property="og:image" content="https://redkillyty.github.io/SharkGPT/assets/shark-mark.png">
   <title>SharkGPT — Ton atelier de jeu, en local</title>
   <link rel="icon" type="image/png" href="assets/shark-mark.png">
-  <link rel="stylesheet" href="styles.css?v=beta-v1.0.2-n">
-  <script src="app.js?v=beta-v1.0.2-n" defer></script>
+  <link rel="stylesheet" href="styles.css?v=beta-v1.0.3-n">
+  <script src="app.js?v=beta-v1.0.3-n" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -53,7 +55,7 @@
             <span><span class="meta-icon">⌘</span> Windows x64</span>
             <span><span class="meta-icon">◉</span> Moteurs locaux</span>
             <span class="version-pill">Application Windows <strong data-app-version>v1.2.9</strong></span>
-            <span class="version-pill version-pill-beta">Navigateur <strong>BETA v1.0.2 N</strong></span>
+            <span class="version-pill version-pill-beta">Navigateur <strong>BETA v1.0.3 N</strong></span>
           </div>
           <p class="hero-note">La recherche web est facultative. Quand tu l’actives, les termes que tu saisis sont envoyés au moteur de recherche.</p>
         </div>
@@ -105,12 +107,12 @@ RunService.Heartbeat:Connect(<b>function</b>(dt)
       <div class="container">
         <div class="web-assistant-launch">
           <div class="web-assistant-launch-copy">
-            <div class="eyebrow">BETA v1.0.2 N · ASSISTANT DU NAVIGATEUR</div>
+            <div class="eyebrow">BETA v1.0.3 N · ASSISTANT DU NAVIGATEUR</div>
             <h2>Le chat, en grand.</h2>
-            <p>Ouvre SharkGPT Web sur une page plein écran, avec une grande zone de conversation et le champ de saisie en bas. Le mode léger répond localement aux questions textuelles simples. Le site offre 10 000 tokens de réponse par jour ; installe l’application Windows pour continuer sans ce quota quotidien.</p>
+            <p>Ouvre SharkGPT Web sur une page plein écran, avec une grande zone de conversation et le champ de saisie en bas. Le modèle se charge automatiquement à l’ouverture du chat. Le mode visiteur est limité à 1 000 tokens de réponse par jour ; la connexion avec compte et son quota de 5 000 nécessitent un service d’authentification sécurisé.</p>
           </div>
           <div class="web-assistant-launch-side">
-            <span class="web-beta-badge">BETA v1.0.2 N</span>
+            <span class="web-beta-badge">BETA v1.0.3 N</span>
             <span>Modèle local · texte uniquement</span>
             <a class="button button-primary" href="assistant.html">Ouvrir le chat plein écran <span aria-hidden="true">↗</span></a>
           </div>
@@ -154,7 +156,7 @@ RunService.Heartbeat:Connect(<b>function</b>(dt)
             <div class="feature-icon icon-cyan" aria-hidden="true">◉</div>
             <h3>Adapter les moteurs à ton PC</h3>
             <p>Choisis un GPU détecté et règle la répartition des ressources disponibles. Les options proposées dépendent de la carte, du pilote et du moteur.</p>
-            <div class="resource-bars" aria-hidden="true"><span style="--bar:76%"></span><span style="--bar:55%"></span><span style="--bar:88%"></span></div>
+            <div class="resource-bars" aria-hidden="true"><span></span><span></span><span></span></div>
             <div class="resource-labels"><span>CPU</span><span>RAM</span><span>GPU</span></div>
           </article>
         </div>
