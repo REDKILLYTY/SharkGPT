@@ -47,24 +47,26 @@
       </article>
       <article class="edition-card" id="windows">
         <h2>Windows</h2>
-        <span class="edition-status edition-status-unavailable">v1.3.0 · candidat non publié</span>
-        <p>L’application Windows actuelle reste téléchargeable via les versions publiées sur GitHub.</p>
+        <span class="edition-status">v1.3.0 · mise à jour publiée</span>
+        <p>Paquet de mise à jour x64 pour une installation SharkGPT existante.</p>
         <ul>
           <li>Moteur local Ollama ; la carte graphique dépend du pilote et du modèle choisi.</li>
           <li>Le projet ouvert peut être exploré en lecture seule ; l’éditeur multi-fichiers et l’export ZIP demandés ne sont pas encore prêts.</li>
-          <li>Le paquet v1.3.0 n’est pas annoncé comme disponible avant sa validation et sa publication.</li>
+          <li>Le kit complet de première installation et les moteurs ne sont pas inclus dans le ZIP de mise à jour.</li>
         </ul>
-        <a class="button button-outline" href="https://github.com/REDKILLYTY/SharkGPT/releases" target="_blank" rel="noopener noreferrer">Voir les versions Windows</a>
+        <a class="button button-primary" href="https://github.com/REDKILLYTY/SharkGPT/releases/latest/download/SharkGPT-update-x64.zip" target="_blank" rel="noopener noreferrer">Télécharger la mise à jour</a>
       </article>
       <article class="edition-card" id="linux">
         <h2>Linux</h2>
-        <span class="edition-status edition-status-unavailable">v1.0 · en préparation</span>
-        <p>Aucun paquet Linux (AppImage, DEB, RPM ou TAR.GZ) n’est publié dans cette mise à jour.</p>
+        <span class="edition-status">v1.0 · portable TAR.GZ</span>
+        <p>Chat textuel local lancé dans une fenêtre Chromium ou le navigateur par défaut, via un serveur limité à l’ordinateur.</p>
         <ul>
-          <li>Compatibilité Ubuntu, Debian, Mint, Fedora et Arch non validée.</li>
-          <li>Le programme Windows dépend d’un hôte WinForms/WebView2 et n’est pas un binaire Linux.</li>
-          <li>La disponibilité de l’accélération GPU dépendra des pilotes de chaque distribution.</li>
+          <li>Linux x86_64, Python 3.8+ et navigateur ; le téléchargement pèse environ 5,4 Mo.</li>
+          <li>WebGPU si compatible, sinon WASM sur CPU ; le modèle de secours d’environ 181 Mo se télécharge au premier lancement.</li>
+          <li>Pas d’Ollama 9B, d’accès aux fichiers de jeu, de Roblox MCP, d’images, de voix, de vidéo ou de comptes synchronisés.</li>
+          <li>Le TAR.GZ est contrôlé par GitHub Actions sur Linux ; les distributions et les pilotes GPU ne sont pas tous certifiés.</li>
         </ul>
+        <a class="button button-primary" href="https://github.com/REDKILLYTY/SharkGPT/releases/latest/download/SharkGPT-Linux-v1.0-x86_64.tar.gz" target="_blank" rel="noopener noreferrer">Télécharger SharkGPT Linux</a>
       </article>
       <article class="edition-card" id="advanced">
         <h2>Web Advanced</h2>
@@ -83,12 +85,12 @@
       <table>
         <thead><tr><th>Fonction</th><th>Web léger</th><th>Windows</th><th>Linux</th><th>Web Advanced</th></tr></thead>
         <tbody>
-          <tr><th>Dialogue IA local</th><td>Disponible</td><td>Disponible</td><td>Non publié</td><td>Non activé</td></tr>
-          <tr><th>Images</th><td>Non</td><td>Modèle multimodal requis</td><td>Non publié</td><td>Non activé</td></tr>
-          <tr><th>Recherche Web</th><td>Non</td><td>Recherche simple</td><td>Non publié</td><td>Non activé</td></tr>
-          <tr><th>Éditeur avec prévisualisation et export ZIP</th><td>Non</td><td>En lecture seule aujourd’hui</td><td>Non publié</td><td>Non activé</td></tr>
-          <tr><th>Compte et quota synchronisé</th><td>Non · quota local seulement</td><td>Comptes locaux</td><td>Non publié</td><td>Non activé</td></tr>
-          <tr><th>Plateforme</th><td>Navigateurs compatibles</td><td>Windows x64</td><td>Aucune distribution validée</td><td>Pas d’accès</td></tr>
+          <tr><th>Dialogue IA local</th><td>Disponible</td><td>Disponible</td><td>Chat textuel léger</td><td>Non activé</td></tr>
+          <tr><th>Images</th><td>Non</td><td>Modèle multimodal requis</td><td>Non</td><td>Non activé</td></tr>
+          <tr><th>Recherche Web</th><td>Non</td><td>Recherche simple</td><td>Non</td><td>Non activé</td></tr>
+          <tr><th>Éditeur avec prévisualisation et export ZIP</th><td>Non</td><td>En lecture seule aujourd’hui</td><td>Non</td><td>Non activé</td></tr>
+          <tr><th>Compte et quota synchronisé</th><td>Non · quota local seulement</td><td>Comptes locaux</td><td>Non · quota local</td><td>Non activé</td></tr>
+          <tr><th>Plateforme</th><td>Navigateurs compatibles</td><td>Windows x64</td><td>Linux x86_64 · navigateur + Python</td><td>Pas d’accès</td></tr>
         </tbody>
       </table>
     </section>

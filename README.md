@@ -24,7 +24,9 @@ Le site ne charge aucune police ni aucun outil de mesure d’audience. Il envoie
 
 ## Éditions demandées
 
-Le mode léger BETA v1.1 N est la seule nouvelle édition Web actuellement exploitable. L’édition Web Advanced n’est pas publiée : Supabase n’est qu’un squelette de configuration et la connexion, la vérification d’adresse e-mail, la récupération de mot de passe, le profil et les quotas synchronisés ne sont pas activés. La version Linux n’est pas construite ni testée. Windows v1.3.0 est un candidat de mise à jour, pas une release publiée tant que le paquet n’a pas été vérifié et ajouté à GitHub Releases. Consulte `docs/editions.md` pour le tableau des capacités réelles et les prérequis encore manquants.
+Le mode léger BETA v1.1 N est l’assistant navigateur. SharkGPT Linux v1.0 est fourni en TAR.GZ portable x86_64 : il sert le chat local dans Chromium ou le navigateur par défaut, via un serveur limité à `127.0.0.1`. Il requiert Python 3.8+ et télécharge séparément les poids du modèle au premier démarrage. Il ne contient pas l’interface Windows, Ollama 9B, Roblox MCP, l’accès aux projets, les médias ou les comptes. Le script de test Linux se trouve dans `linux/tests/smoke_test.py`.
+
+SharkGPT Windows v1.3.0 est publié comme paquet de mise à jour pour une installation existante. Il ne s’agit pas du kit complet de première installation. L’édition Web Advanced n’est pas publiée : Supabase n’est qu’un squelette de configuration et la connexion, la vérification e-mail, la récupération de mot de passe, le profil et les quotas synchronisés ne sont pas activés. Consulte `docs/editions.md` pour les capacités réelles et les prérequis restants.
 
 Le bouton de téléchargement vise SharkGPT-update-x64.zip, le paquet de mise à jour d’une installation existante. Le kit complet d’installation initial n’est pas joint à la release.
 
