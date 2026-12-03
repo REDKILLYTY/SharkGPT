@@ -39,7 +39,7 @@ try:
 
     with urllib.request.urlopen(base + "assistant.html", timeout=5) as response:
         html = response.read().decode("utf-8")
-        if response.status != 200 or "BETA v1.1 N" not in html:
+        if response.status != 200 or "BETA v1.1.1 N" not in html:
             fail("La page de discussion n’est pas servie correctement.")
         if "/__sharkgpt/bridge.js" not in html:
             fail("Le script de fermeture locale n’a pas été injecté.")

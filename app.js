@@ -14,6 +14,46 @@ navigation?.querySelectorAll('a').forEach((link) => {
   });
 });
 
+let sharkWebAudio;
+function playWebTones(notes, volume = 0.015, duration = 0.065) {
+  const AudioContextType = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextType) return;
+  try {
+    sharkWebAudio ||= new AudioContextType();
+    if (sharkWebAudio.state === 'suspended') void sharkWebAudio.resume().catch(() => {});
+    const now = sharkWebAudio.currentTime;
+    notes.forEach((frequency, index) => {
+      const start = now + index * duration * .72;
+      const oscillator = sharkWebAudio.createOscillator();
+      const gain = sharkWebAudio.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime(.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + .008);
+      gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+      oscillator.connect(gain); gain.connect(sharkWebAudio.destination);
+      oscillator.start(start); oscillator.stop(start + duration + .01);
+      oscillator.addEventListener('ended', () => { oscillator.disconnect(); gain.disconnect(); }, { once: true });
+    });
+  } catch { /* Audio feedback is optional when the browser blocks it. */ }
+}
+function webButtonTones(button) {
+  if (button.id === 'web-ai-start') return [520, 740, 920];
+  if (button.id === 'web-ai-release') return [520, 400];
+  if (button.id === 'web-ai-clear') return [480, 360];
+  if (button.id === 'web-ai-send') return [610, 880];
+  if (button.closest('a')) return [700, 820];
+  const code = Array.from(button.id || button.textContent || 'control').reduce((value, char) => value * 31 + char.charCodeAt(0) | 0, 0);
+  const pitch = 420 + Math.abs(code % 240);
+  return [pitch, pitch + 110];
+}
+document.addEventListener('click', (event) => {
+  if (!event.isTrusted || !document.body.classList.contains('assistant-page') || !(event.target instanceof Element)) return;
+  const button = event.target.closest('button:not(:disabled)');
+  if (!button || button.id === 'web-ai-send') return;
+  playWebTones(webButtonTones(button));
+}, true);
+
 const yearNode = document.querySelector('[data-year]');
 if (yearNode) yearNode.textContent = String(new Date().getFullYear());
 
@@ -72,7 +112,7 @@ async function showLatestRelease() {
 if (document.querySelector('[data-app-version]')) showLatestRelease();
 
 const webAI = {
-  version: 'BETA v1.1 N',
+  version: 'BETA v1.1.1 N',
   modelId16: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',
   modelId32: 'Qwen2.5-0.5B-Instruct-q4f32_1-MLC',
   modelIntegrity: {
@@ -107,7 +147,7 @@ const webAI = {
     mjs: './assets/vendor/ort-wasm-simd-threaded.mjs',
     wasm: './assets/vendor/ort-wasm-simd-threaded.wasm',
   },
-  systemPrompt: 'Tu es SharkGPT Web, la version navigateur BETA v1.1 N. Réponds en français, simplement et brièvement, aux questions textuelles générales. Tu ne peux pas consulter Internet, lire des fichiers, analyser des images, piloter un logiciel ou agir dans Roblox Studio. Ne prétends jamais l’avoir fait. Si la demande nécessite ces fonctions, explique en une phrase qu’il faut utiliser l’application Windows. Dis quand tu n’es pas sûr.',
+  systemPrompt: 'Tu es SharkGPT Web, la version navigateur BETA v1.1.1 N. Réponds en français, simplement et brièvement, aux questions textuelles générales. Tu ne peux pas consulter Internet, lire des fichiers, analyser des images, piloter un logiciel ou agir dans Roblox Studio. Ne prétends jamais l’avoir fait. Si la demande nécessite ces fonctions, explique en une phrase qu’il faut utiliser l’application Windows. Dis quand tu n’es pas sûr.',
   maxHistoryMessages: 6,
   maxOutputTokens: 128,
   dailyTokenLimit: 1000,
@@ -486,6 +526,7 @@ webAIForm?.addEventListener('submit', async (event) => {
   if (!webEngine || webAIGenerating) return;
   const question = webAIInput.value.trim().slice(0, 1200);
   if (!question) return;
+  playWebTones(webButtonTones(webAISend));
   webAIGenerating = true;
   webAISend.disabled = true;
   webAIClear.disabled = true;
@@ -564,6 +605,7 @@ webAIForm?.addEventListener('submit', async (event) => {
     }
     webAIHistory.push({ role: 'assistant', content: answer });
     webAIHistory = webAIHistory.slice(-webAI.maxHistoryMessages);
+    playWebTones([659, 880], 0.022, 0.11);
     setWebAIStatus(webEngine.backend === 'wasm' ? 'Moteur local prêt · CPU/WASM' : 'Moteur local prêt · WebGPU', 'ready');
   } catch (error) {
     await settleWebAIQuotaReservation(reservation.id, 0);

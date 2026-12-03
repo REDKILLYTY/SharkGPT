@@ -99,7 +99,7 @@ async function build() {
     edition: 'portable-light',
     architecture: 'x86_64',
     minimumPython: '3.8',
-    webEdition: 'BETA v1.1 N',
+    webEdition: 'BETA v1.1.1 N',
     modelRevision: 'b8a5c0f183b78c55955a5364f610c36668b5e681',
   }, null, 2) + '\n');
 

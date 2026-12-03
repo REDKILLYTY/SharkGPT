@@ -1,6 +1,6 @@
 # SharkGPT Linux v1.0 — édition portable
 
-Cette édition ouvre l’assistant local SharkGPT Web BETA v1.1 N dans une fenêtre d’application Chromium lorsqu’il est installé, ou dans le navigateur par défaut. Elle sert les fichiers uniquement sur `127.0.0.1` et n’expose pas de serveur sur le réseau.
+Cette édition ouvre l’assistant local SharkGPT Web BETA v1.1.1 N dans une fenêtre d’application Chromium lorsqu’il est installé, ou dans le navigateur par défaut. Elle sert les fichiers uniquement sur `127.0.0.1` et n’expose pas de serveur sur le réseau.
 
 ## Installation
 

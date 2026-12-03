@@ -1,5 +1,20 @@
 # Changelog SharkGPT
 
+## Windows v1.3.3
+
+- Sélecteur manuel pour quatre moteurs spécialisés : Qwen 3.5 9B pour le code, Gemma 3 4B pour la rédaction, SD-Turbo pour les images et Wan 2.1 pour la vidéo. Auto reste un choix de routage.
+- Le menu de chaque moteur décrit son usage et le moteur choisi est affiché en bas à gauche.
+- Remplacement des menus natifs par des menus décrits et navigables au clavier.
+- Sons distincts selon les actions, avec une courte notification sonore à la fin d’une réponse.
+- Collage direct d’une image avec Ctrl+V dans la zone de message.
+- Versions Windows antérieures à v1.3.0 marquées obsolètes et bloquées à la fois dans l’historique et à la demande du serveur.
+
+## Web BETA v1.1.1 N
+
+- Réorganisation du chat léger en espace plein écran avec état du moteur, quota et confidentialité dans un panneau latéral.
+- Sons de boutons différenciés et signal discret après une réponse terminée.
+- Mise à jour des numéros de version et des références de cache du site.
+
 ## Web BETA v1.1 N
 
 - Remplacement des imports WebLLM distants par des bundles locaux pour supprimer la redirection `esm.run` vers jsDelivr qui était incompatible avec la CSP du site.
