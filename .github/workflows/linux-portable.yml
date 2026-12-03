@@ -1,0 +1,38 @@
+name: Linux portable smoke
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'linux/**'
+      - 'assistant.html'
+      - 'app.js'
+      - 'styles.css'
+      - 'assets/**'
+      - '.github/workflows/linux-portable.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package-and-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build portable TAR.GZ
+        env:
+          SHARKGPT_PACKAGE_OUTPUT: ${{ runner.temp }}/sharkgpt-linux
+        run: node linux/build-linux.mjs
+      - name: Verify the launcher on Linux
+        run: |
+          python3 --version
+          python3 linux/tests/smoke_test.py "${RUNNER_TEMP}/sharkgpt-linux/SharkGPT-Linux-v1.0-x86_64"
+      - name: Verify archive contents and executable bits
+        env:
+          SHARKGPT_PACKAGE_OUTPUT: ${{ runner.temp }}/sharkgpt-linux
+        run: |
+          archive="${SHARKGPT_PACKAGE_OUTPUT}/SharkGPT-Linux-v1.0-x86_64.tar.gz"
+          tar -tzf "$archive" | grep -q 'site/assistant.html'
+          tar -tvzf "$archive" | grep 'Lancer-SharkGPT.sh' | grep -q 'rwx'
+          sha256sum "$archive" "${SHARKGPT_PACKAGE_OUTPUT}/SharkGPT-Linux-v1.0-x86_64.json"
