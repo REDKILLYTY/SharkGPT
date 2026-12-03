@@ -1,3 +1,7 @@
+## Web v1.2.0 N
+
+Choix Qwen/Gemma, quota en pourcentage avec emplacement adapté au mobile, indicateur de saisie, images jointes ou collées, description visuelle locale et génération expérimentale WebGPU. Installation Windows complète v1.3.3 ajoutée. Voir docs/web-v1.2.0-N.md pour les vérifications et limites.
+
 # Changelog SharkGPT
 
 ## Windows v1.3.3

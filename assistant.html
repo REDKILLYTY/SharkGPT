@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#071018">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com https://huggingface.co https://*.huggingface.co https://hf.co https://*.hf.co https://raw.githubusercontent.com https://cdn-lfs.huggingface.co https://cas-bridge.xethub.hf.co https://cas-server.xethub.hf.co; worker-src 'self' blob:; upgrade-insecure-requests">
-  <meta name="description" content="SharkGPT Web, assistant textuel local en mode léger — BETA v1.1.1 N.">
-  <title>SharkGPT Web — BETA v1.1.1 N</title>
+  <meta name="description" content="SharkGPT Web, assistant textuel local en mode léger — v1.2.0 N.">
+  <title>SharkGPT Web — v1.2.0 N</title>
   <link rel="icon" type="image/png" href="assets/shark-mark.png">
-  <link rel="stylesheet" href="styles.css?v=beta-v1.1-1-n">
-  <script src="app.js?v=beta-v1.1-1-n" defer></script>
+  <link rel="stylesheet" href="styles.css?v=v1.2.0-n">
+  <script src="app.js?v=v1.2.0-n" defer></script>
 </head>
 <body class="assistant-page">
   <header class="full-chat-header">
@@ -21,7 +21,7 @@
     </a>
     <div class="full-chat-heading">
       <strong>Assistant web</strong>
-      <span>BETA v1.1.1 N · mode léger local</span>
+      <span>v1.2.0 N · mode léger local</span>
     </div>
     <nav class="full-chat-nav" aria-label="Navigation SharkGPT">
       <a class="button button-outline full-chat-back" href="editions.html">Éditions</a>
@@ -35,7 +35,7 @@
       <section class="light-sidebar-card light-engine-card">
         <p class="light-eyebrow">MOTEUR LOCAL</p>
         <h2>Mode léger</h2>
-        <p class="light-engine-model">Qwen 0.5B · solution CPU/WASM si nécessaire</p>
+        <label for="web-model">Moteur</label><select id="web-model"><option value="gemma">Gemma 3 · 270M — très léger, expérimental</option><option value="qwen" selected>Qwen 2.5 · 0.5B — réponses et code</option></select>
         <div class="web-assistant-actions light-engine-actions">
           <button class="button button-primary" id="web-ai-start" type="button">Démarrer le modèle</button>
           <button class="button button-outline" id="web-ai-release" type="button" disabled>Libérer la mémoire</button>
@@ -47,8 +47,8 @@
         <progress class="web-ai-progress" id="web-ai-progress" max="100" value="0" aria-label="Progression du chargement du modèle" hidden></progress>
       </section>
       <section class="light-sidebar-card web-ai-quota" aria-label="Limite quotidienne du mode visiteur">
-        <div class="web-ai-quota-top"><strong>Quota aujourd’hui</strong><span id="web-ai-quota-label">0 / 1 000 tokens générés</span></div>
-        <progress id="web-ai-quota-progress" max="1000" value="0" aria-label="Tokens générés aujourd’hui"></progress>
+        <div class="web-ai-quota-top"><strong>Quota aujourd’hui</strong><span id="web-ai-quota-label">100 % disponibles</span></div>
+        <progress id="web-ai-quota-progress" max="1000" value="0" aria-label="Consommation quotidienne"></progress>
         <div class="web-ai-quota-bottom">
           <span id="web-ai-quota-reset">Remis à zéro à minuit · compteur local à ce navigateur</span>
           <span class="web-ai-quota-app">Les quotas de compte ne sont pas actifs sur cette édition.</span>
@@ -56,26 +56,26 @@
       </section>
       <details class="light-sidebar-card light-privacy">
         <summary>Confidentialité et limites</summary>
-        <p><strong>Traitement local :</strong> le navigateur essaie WebGPU puis un vrai moteur WebAssembly sur processeur si nécessaire. Le modèle CPU télécharge environ 181 Mo au premier usage. Les moteurs du site sont hébergés avec le site ; les poids viennent de Hugging Face et sont gardés dans le cache du navigateur. Les questions restent sur cet appareil.</p>
-        <p>Le mode léger vise les appareils modestes, sans garantir un plafond exact de CPU, GPU ou RAM. Les réponses peuvent être inexactes. Cette édition ne sait pas consulter Internet, lire des fichiers ni analyser des images.</p>
+        <p><strong>Traitement local :</strong> le navigateur essaie WebGPU puis un vrai moteur WebAssembly sur processeur si nécessaire. Le modèle choisi est téléchargé au premier usage, puis conservé en cache. Les moteurs du site sont hébergés avec le site ; les poids viennent de Hugging Face et sont gardés dans le cache du navigateur. Les questions restent sur cet appareil.</p>
+        <p>Le mode léger vise les appareils modestes, sans garantir un plafond exact de CPU, GPU ou RAM. Les réponses peuvent être inexactes. L’analyse utilise un modèle de vision dédié. La génération d’images exige WebGPU et télécharge plusieurs Go au premier usage. L’analyse peut manquer des détails ou mal lire le texte.</p>
       </details>
       <a class="light-install-link" href="https://github.com/REDKILLYTY/SharkGPT/releases/latest" target="_blank" rel="noopener">Les fonctions avancées sont dans l’application Windows ↗</a>
     </aside>
     <section class="web-assistant-card full-chat-card light-chat" aria-label="Chat local SharkGPT">
       <header class="light-chat-toolbar">
         <div class="light-chat-title"><span class="web-assistant-mark" aria-hidden="true">S</span><div><h1>Conversation</h1><span>Réponses textuelles · modèle exécuté sur cet appareil</span></div></div>
-        <span class="web-beta-badge">BETA v1.1.1 N</span>
+        <span class="web-beta-badge">v1.2.0 N</span>
         <button class="button button-quiet light-clear" id="web-ai-clear" type="button">Nouvelle discussion</button>
       </header>
       <div class="web-ai-limit-notice" id="web-ai-limit-notice" role="status" aria-live="polite" hidden>
         <strong>Limite quotidienne atteinte</strong>
-        <span>Tu as utilisé les 1 000 tokens du mode visiteur aujourd’hui. Le compteur revient à zéro à minuit, heure locale.</span>
+        <span>Tu as utilisé 100 % de ton quota aujourd’hui. Le compteur revient à zéro à minuit, heure locale.</span>
         <a href="https://github.com/REDKILLYTY/SharkGPT/releases/latest" target="_blank" rel="noopener">Consulter SharkGPT Windows pour continuer ↗</a>
       </div>
       <div class="web-ai-messages web-ai-messages-full" id="web-ai-messages" role="log" aria-live="polite" aria-relevant="additions text">
         <div class="web-message web-message-assistant"><strong>SharkGPT</strong><p>Pose une question simple. Le moteur est chargé dans ton navigateur et tes messages restent sur cet appareil.</p></div>
       </div>
-      <form class="web-ai-form web-ai-form-full" id="web-ai-form">
+      <div class="web-media-tools"><label for="web-operation">Action</label><select id="web-operation"><option value="text">Conversation</option><option value="image">Créer une image · expérimental WebGPU</option></select><label class="button button-outline" for="web-image">Joindre une image</label><input id="web-image" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><span id="web-image-label" role="status"></span><button id="web-image-remove" class="button button-outline" type="button" hidden>Retirer</button></div><form class="web-ai-form web-ai-form-full" id="web-ai-form">
         <label class="sr-only" for="web-ai-input">Ta question</label>
         <textarea id="web-ai-input" maxlength="1200" rows="2" placeholder="Écris une question simple…" disabled></textarea>
         <button class="button button-primary" id="web-ai-send" type="submit" disabled>Envoyer <span aria-hidden="true">↑</span></button>
@@ -85,8 +85,11 @@
   </main>
 
   <footer class="full-chat-footer">
-    <span>SharkGPT Web BETA v1.1.1 N</span>
+    <span>SharkGPT Web v1.2.0 N</span>
     <span>Mode navigateur léger · sans compte et sans synchronisation</span>
   </footer>
 </body>
 </html>
+
+
+

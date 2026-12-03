@@ -1,3 +1,4 @@
+let webImageFile = null;
 const menuButton = document.querySelector('.nav-toggle');
 const navigation = document.querySelector('#navigation');
 
@@ -112,7 +113,7 @@ async function showLatestRelease() {
 if (document.querySelector('[data-app-version]')) showLatestRelease();
 
 const webAI = {
-  version: 'BETA v1.1.1 N',
+  version: 'v1.2.0 N',
   modelId16: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',
   modelId32: 'Qwen2.5-0.5B-Instruct-q4f32_1-MLC',
   modelIntegrity: {
@@ -147,7 +148,7 @@ const webAI = {
     mjs: './assets/vendor/ort-wasm-simd-threaded.mjs',
     wasm: './assets/vendor/ort-wasm-simd-threaded.wasm',
   },
-  systemPrompt: 'Tu es SharkGPT Web, la version navigateur BETA v1.1.1 N. Réponds en français, simplement et brièvement, aux questions textuelles générales. Tu ne peux pas consulter Internet, lire des fichiers, analyser des images, piloter un logiciel ou agir dans Roblox Studio. Ne prétends jamais l’avoir fait. Si la demande nécessite ces fonctions, explique en une phrase qu’il faut utiliser l’application Windows. Dis quand tu n’es pas sûr.',
+  systemPrompt: 'Tu es SharkGPT. Réponds directement à la question en français. Donne une réponse courte, exacte et utile. Pour le code, fournis un exemple correct et explique son usage.',
   maxHistoryMessages: 6,
   maxOutputTokens: 128,
   dailyTokenLimit: 1000,
@@ -304,13 +305,13 @@ function scheduleWebAIQuotaReset() {
 
 function updateWebAIQuotaUI() {
   const quota = getWebAIQuota();
-  const formatter = new Intl.NumberFormat('fr-FR');
-  if (webAIQuotaLabel) webAIQuotaLabel.textContent = `${formatter.format(quota.used)} / ${formatter.format(webAI.dailyTokenLimit)} tokens générés`;
+  
+  if (webAIQuotaLabel) webAIQuotaLabel.textContent = `${Math.floor(quota.remaining / webAI.dailyTokenLimit * 100)} % disponibles`;
   if (webAIQuotaProgress) webAIQuotaProgress.value = quota.used;
   if (webAIQuotaReset) webAIQuotaReset.textContent = 'Remis à zéro à minuit · compteur local à ce navigateur';
   if (webAILimitNotice) webAILimitNotice.hidden = quota.remaining > 0;
-  if (webAIInput) webAIInput.disabled = !webEngine || quota.remaining <= 0;
-  if (webAIStart && !webEngineLoading) webAIStart.disabled = Boolean(webEngine) || quota.remaining <= 0;
+  if (webAIInput) webAIInput.disabled = quota.remaining <= 0 || (!webEngine && !webImageFile && document.querySelector('#web-operation')?.value !== 'image');
+  if (webAIStart && !webEngineLoading) webAIStart.disabled = webAIGenerating || Boolean(webEngine) || quota.remaining <= 0;
   if (webAIRelease) webAIRelease.disabled = !webEngine || webAIGenerating;
   updateWebAISendButton();
   scheduleWebAIQuotaReset();
@@ -334,7 +335,7 @@ function addWebAIMessage(role, text) {
 function updateWebAISendButton() {
   if (webAISend) {
     const hasQuota = !webAIQuotaProgress || getWebAIQuota().remaining > 0;
-    webAISend.disabled = !webEngine || webAIGenerating || !hasQuota || !webAIInput?.value.trim();
+    webAISend.disabled = (!webEngine && !webImageFile && document.querySelector('#web-operation')?.value !== 'image') || webAIGenerating || !hasQuota || (!webAIInput?.value.trim() && !webImageFile);
   }
 }
 
@@ -355,7 +356,7 @@ async function loadWebAI() {
   if (webEngineLoading) return webEngineLoading;
   if (getWebAIQuota().remaining <= 0) {
     updateWebAIQuotaUI();
-    throw new Error('Tu as atteint la limite quotidienne de 1 000 tokens du mode visiteur.');
+    throw new Error('Tu as utilisé 100 % de ton quota quotidien.');
   }
   if (!window.isSecureContext) throw new Error('Ouvre SharkGPT sur une page HTTPS pour utiliser le moteur local.');
 
@@ -372,7 +373,7 @@ async function loadWebAI() {
       try { adapter = await navigator.gpu.requestAdapter(); } catch { adapter = null; }
     }
 
-    if (adapter) {
+    if (adapter && document.querySelector('#web-model')?.value !== 'gemma') {
       webAIProgressText.textContent = 'Chargement du moteur WebGPU local…';
       try {
         const { CreateMLCEngine, prebuiltAppConfig } = await import(webAI.packageUrl);
@@ -417,7 +418,7 @@ async function loadWebAI() {
     }
 
     if (typeof WebAssembly === 'undefined') throw new Error('WebGPU est absent et ce navigateur ne prend pas en charge WebAssembly.');
-    webAIProgressText.textContent = 'WebGPU indisponible · chargement du secours CPU/WASM (modèle d’environ 180 Mo)…';
+    webAIProgressText.textContent = 'Chargement du modèle sélectionné sur CPU/WASM…';
     setWebAIStatus('Préparation du moteur CPU/WASM', 'loading');
     const { env, pipeline } = await import(webAI.wasmPackageUrl);
     env.useBrowserCache = true;
@@ -428,8 +429,9 @@ async function loadWebAI() {
       mjs: new URL(webAI.wasmRuntime.mjs, document.baseURI).href,
       wasm: new URL(webAI.wasmRuntime.wasm, document.baseURI).href,
     };
-    const generator = await pipeline('text-generation', webAI.wasmModelId, {
-      revision: webAI.wasmModelRevision,
+    const gemma = document.querySelector('#web-model')?.value === 'gemma';
+    const generator = await pipeline('text-generation', gemma ? 'onnx-community/gemma-3-270m-it-ONNX' : 'onnx-community/Qwen2.5-0.5B-Instruct', {
+      revision: gemma ? 'ff514563629157e078313ce819b8e85545da6f8f' : '22942cb7d7ba4cc81bb4673549ca4d4614469b5e',
       dtype: 'q4',
       device: 'wasm',
       progress_callback: (progress) => {
@@ -500,7 +502,7 @@ webAIStart?.addEventListener('click', async () => {
   try {
     await loadWebAI();
   } catch (error) {
-    const message = formatWebError(error instanceof Error ? error : 'Le modèle local n’a pas pu démarrer.');
+    console.error('Model startup', error); const message = formatWebError(String(error?.message ?? error));
     setWebAIStatus(message, 'error');
     addWebAIMessage('assistant', message);
   }
@@ -523,7 +525,9 @@ webAIInput?.addEventListener('input', () => {
 
 webAIForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (!webEngine || webAIGenerating) return;
+  if (webAIGenerating) return;
+  if (webImageFile || document.querySelector('#web-operation')?.value === 'image') { await runWebMedia(); return; }
+  if (!webEngine) return;
   const question = webAIInput.value.trim().slice(0, 1200);
   if (!question) return;
   playWebTones(webButtonTones(webAISend));
@@ -560,7 +564,9 @@ webAIForm?.addEventListener('submit', async (event) => {
   webAIRelease.disabled = true;
   webAIClear.disabled = true;
   setWebAIStatus('Réponse en cours', 'working');
-  const pending = addWebAIMessage('assistant', 'Je réfléchis…');
+  const pending = addWebAIMessage('assistant', '');
+  pending?.classList.add('is-typing');
+  pending?.setAttribute('aria-label', 'SharkGPT écrit');
 
   try {
     let answer = '';
@@ -592,7 +598,7 @@ webAIForm?.addEventListener('submit', async (event) => {
       } catch { /* Le compteur retombe sur une estimation texte si le tokenizer ne fournit pas son encodage. */ }
     }
     answer ||= 'Je n’ai pas réussi à formuler une réponse. Essaie une question plus courte.';
-    if (pending) pending.querySelector('p').textContent = answer;
+    if (pending) { pending.classList.remove('is-typing'); pending.querySelector('p').textContent = answer; }
     const estimatedTokens = Math.max(1, Math.ceil(new TextEncoder().encode(answer).length / 3));
     const hasExactTokenCount = Number.isFinite(reportedTokens) && reportedTokens > 0;
     const usedTokens = hasExactTokenCount ? reportedTokens : estimatedTokens;
@@ -600,7 +606,7 @@ webAIForm?.addEventListener('submit', async (event) => {
     if (pending) {
       const cost = document.createElement('small');
       cost.className = 'web-message-cost';
-      cost.textContent = `${hasExactTokenCount ? '' : '≈ '}${Math.min(outputTokenBudget, usedTokens)} token${usedTokens === 1 ? '' : 's'} généré${usedTokens === 1 ? '' : 's'}`;
+      cost.textContent = `≈ ${(Math.min(outputTokenBudget, usedTokens) / webAI.dailyTokenLimit * 100).toFixed(1)} % du quota`;
       pending.append(cost);
     }
     webAIHistory.push({ role: 'assistant', content: answer });
@@ -611,7 +617,7 @@ webAIForm?.addEventListener('submit', async (event) => {
     await settleWebAIQuotaReservation(reservation.id, 0);
     if (webAIHistory.at(-1)?.role === 'user') webAIHistory.pop();
     const diagnostic = formatWebError(error);
-    if (pending) pending.querySelector('p').textContent = 'La réponse a échoué · ' + diagnostic;
+    if (pending) { pending.classList.remove('is-typing'); pending.querySelector('p').textContent = 'La réponse a échoué · ' + diagnostic; }
     setWebAIStatus(diagnostic, 'error');
     console.error('SharkGPT Web generation failed', error);
   } finally {
@@ -631,3 +637,116 @@ window.addEventListener('storage', (event) => {
 });
 
 if (webAIStart) window.setTimeout(() => webAIStart.click(), 0);
+
+document.querySelector('#web-model')?.addEventListener('change', async (event) => {
+ if(webAIGenerating || webEngineLoading) { event.target.value = event.target.dataset.previous || 'qwen'; return; }
+ event.target.dataset.previous = event.target.value;
+ await releaseWebAI(); webAIHistory = []; await loadWebAI().catch(error => setWebAIStatus(error.message, 'error'));
+});
+
+const quotaCard = document.querySelector('.light-sidebar > .web-ai-quota');
+const privacy = document.querySelector('.light-privacy');
+if (quotaCard && privacy) {
+ const breakpoint = matchMedia('(max-width:760px)');
+ const placeQuota = () => breakpoint.matches ? privacy.append(quotaCard) : privacy.before(quotaCard);
+ breakpoint.addEventListener('change', placeQuota); placeQuota();
+}
+
+
+const fileInput = document.querySelector('#web-image');
+async function attachWebImage(file) {
+ if (webAIGenerating) return;
+ if (!['image/png','image/jpeg','image/webp','image/bmp','image/gif'].includes(file.type) || file.size > 10 * 1024 * 1024) throw Error('Image PNG, JPEG, WEBP, BMP ou GIF de 10 Mo maximum.');
+ const bitmap = await createImageBitmap(file);
+ if (bitmap.width * bitmap.height > 24000000) { bitmap.close(); throw Error('Image limitée à 24 mégapixels.'); }
+ const estimate = Math.min(800, 200 + Math.ceil(bitmap.width * bitmap.height / 16384));
+ bitmap.close();
+ webImageFile = file;
+ webImageFile.quotaEstimate = estimate;
+ document.querySelector('#web-image-label').textContent = file.name + ' · coût estimé ' + Math.ceil(estimate / webAI.dailyTokenLimit * 100) + ' %';
+ document.querySelector('#web-image-remove').hidden = false;
+ document.querySelector('#web-operation').value = 'text';
+ updateWebAIQuotaUI();
+}
+fileInput?.addEventListener('change', () => { if(fileInput.files[0]) attachWebImage(fileInput.files[0]).catch(e => setWebAIStatus(e.message,'error')); });
+document.querySelector('#web-image-remove')?.addEventListener('click', () => {
+ webImageFile = null; fileInput.value = ''; document.querySelector('#web-image-label').textContent = '';
+ document.querySelector('#web-image-remove').hidden = true; updateWebAIQuotaUI();
+});
+webAIInput?.addEventListener('paste', event => {
+ const file = [...(event.clipboardData?.items || [])].find(item => item.type.startsWith('image/'))?.getAsFile();
+ if(file) { event.preventDefault(); attachWebImage(file).catch(e => setWebAIStatus(e.message,'error')); }
+});
+document.querySelector('#web-operation')?.addEventListener('change', updateWebAIQuotaUI);
+async function runWebMedia() {
+ const generatingImage = document.querySelector('#web-operation').value === 'image';
+ const file = webImageFile;
+ const prompt = webAIInput.value.trim() || 'Describe this image accurately.';
+ const estimate = generatingImage ? 500 : file.quotaEstimate;
+ let reservation;
+ let pending;
+ let pipeline;
+ webAIGenerating = true;
+ updateWebAISendButton();
+ try {
+  if (webEngineLoading) await webEngineLoading.catch(() => {});
+  await releaseWebAI('Préparation du moteur image…');
+  reservation = await reserveWebAIQuotaTokens(estimate);
+  if (reservation.count < estimate) throw Error('Quota restant insuffisant pour cette opération.');
+  addWebAIMessage('user', prompt);
+  pending = addWebAIMessage('assistant', '');
+  pending.classList.add('is-typing');
+  const progress = item => setWebAIStatus(item.statusText || 'Chargement du modèle image…','loading');
+  if (generatingImage) {
+   if (!await navigator.gpu?.requestAdapter()) throw Error('La génération d’images nécessite WebGPU sur cet appareil.');
+   const { DiffusionPipeline } = await import('./assets/vendor/diffusers-0.9.3.mjs');
+   pipeline = await DiffusionPipeline.fromPretrained('aislamov/lcm-dreamshaper-v7-onnx', { revision:'7dbd8a0cd488d9a66ec3505322269a827fccfe0d', progressCallback:progress });
+   const images = await pipeline.run({prompt, numInferenceSteps:4, width:512, height:512, progressCallback:progress});
+   const tensor = images[0];
+   const height = tensor.dims[2], width = tensor.dims[3];
+   const pixels = width * height;
+   const rgba = new Uint8ClampedArray(pixels * 4);
+   for (let index = 0; index < pixels; index++) {
+    rgba[index * 4] = Math.round(tensor.data[index] * 255);
+    rgba[index * 4 + 1] = Math.round(tensor.data[pixels + index] * 255);
+    rgba[index * 4 + 2] = Math.round(tensor.data[pixels * 2 + index] * 255);
+    rgba[index * 4 + 3] = 255;
+   }
+   const image = new ImageData(rgba, width, height);
+   const canvas = document.createElement('canvas'); canvas.width=image.width; canvas.height=image.height;
+   canvas.getContext('2d').putImageData(image,0,0);
+   const img = document.createElement('img'); img.src=canvas.toDataURL('image/png'); img.alt=prompt; img.className='web-generated-image';
+   pending.append(img);
+   const link=document.createElement('a'); link.href=img.src; link.download='SharkGPT-image.png'; link.textContent='Télécharger l’image'; pending.append(link);
+  } else {
+   const { pipeline: makePipeline, env, RawImage } = await import(webAI.wasmPackageUrl);
+   env.backends.onnx.wasm.numThreads=1;
+   env.backends.onnx.wasm.wasmPaths={mjs:new URL(webAI.wasmRuntime.mjs,document.baseURI).href,wasm:new URL(webAI.wasmRuntime.wasm,document.baseURI).href};
+   setWebAIStatus('Chargement du modèle de vision…','loading');
+   pipeline=await makePipeline('image-to-text','Xenova/vit-gpt2-image-captioning',{revision:'077550ae0729f9af280c9d885ea9b0380fc8e815',dtype:'q8',device:'wasm'});
+   const bitmap=await createImageBitmap(file); const canvas=document.createElement('canvas');
+   const scale=Math.min(1,768/Math.max(bitmap.width,bitmap.height)); canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+   canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+   const result=await pipeline(RawImage.fromCanvas(canvas),{max_new_tokens:64});
+   pending.querySelector('p').textContent='Description visuelle (modèle dédié, anglais) — '+(result[0]?.generated_text || 'Aucune description obtenue.');
+  }
+  await settleWebAIQuotaReservation(reservation.id,estimate);
+  playWebTones([659,880],.022,.11); setWebAIStatus('Création terminée','ready');
+ } catch(error) {
+  if(reservation) await settleWebAIQuotaReservation(reservation.id,0);
+  if(pending) pending.querySelector('p').textContent=formatWebError(error);
+  setWebAIStatus(formatWebError(error),'error');
+ } finally {
+  pending?.classList.remove('is-typing');
+  try { await pipeline?.release?.(); await pipeline?.dispose?.(); } catch {}
+  webAIGenerating=false; updateWebAIQuotaUI();
+ }
+}
+
+
+
+
+
+
+
+
