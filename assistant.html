@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#071018">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com https://huggingface.co https://*.huggingface.co https://hf.co https://*.hf.co https://raw.githubusercontent.com https://cdn-lfs.huggingface.co https://cas-bridge.xethub.hf.co https://cas-server.xethub.hf.co; worker-src 'self' blob:; upgrade-insecure-requests">
-  <meta name="description" content="SharkGPT Web, assistant textuel local en mode léger — v1.2.0 N.">
-  <title>SharkGPT Web — v1.2.0 N</title>
+  <meta name="description" content="SharkGPT Web, assistant textuel local en mode léger — v1.2.1 N.">
+  <title>SharkGPT Web — v1.2.1 N</title>
   <link rel="icon" type="image/png" href="assets/shark-mark.png">
-  <link rel="stylesheet" href="styles.css?v=v1.2.0-n">
-  <script src="app.js?v=v1.2.0-n" defer></script>
+  <link rel="stylesheet" href="styles.css?v=v1.2.1-n">
+  <script src="app.js?v=v1.2.1-n" defer></script>
 </head>
 <body class="assistant-page">
   <header class="full-chat-header">
@@ -21,7 +21,7 @@
     </a>
     <div class="full-chat-heading">
       <strong>Assistant web</strong>
-      <span>v1.2.0 N · mode léger local</span>
+      <span>v1.2.1 N · mode léger local</span>
     </div>
     <nav class="full-chat-nav" aria-label="Navigation SharkGPT">
       <a class="button button-outline full-chat-back" href="editions.html">Éditions</a>
@@ -34,11 +34,11 @@
     <aside class="light-sidebar" aria-label="État du moteur local et consommation">
       <section class="light-sidebar-card light-engine-card">
         <p class="light-eyebrow">MOTEUR LOCAL</p>
-        <h2>Mode léger</h2>
-        <label for="web-model">Moteur</label><select id="web-model"><option value="gemma">Gemma 3 · 270M — très léger, expérimental</option><option value="qwen" selected>Qwen 2.5 · 0.5B — réponses et code</option></select>
+        <h2>Ton assistant</h2><p class="engine-help">Choisis un modèle. Il se charge automatiquement sur cet appareil.</p>
+        <label for="web-model">Moteur</label><select id="web-model"><option value="gemma">Gemma · ultra léger</option><option value="qwen" selected>Qwen · texte et code</option></select>
         <div class="web-assistant-actions light-engine-actions">
           <button class="button button-primary" id="web-ai-start" type="button">Démarrer le modèle</button>
-          <button class="button button-outline" id="web-ai-release" type="button" disabled>Libérer la mémoire</button>
+          <button class="button button-outline" id="web-ai-release" type="button" disabled>Décharger le modèle</button>
         </div>
         <div class="web-ai-status-row">
           <span class="web-ai-state" id="web-ai-state" data-state="idle"><i></i><span id="web-ai-status" role="status" aria-live="polite">Préparation automatique du moteur…</span></span>
@@ -63,8 +63,8 @@
     </aside>
     <section class="web-assistant-card full-chat-card light-chat" aria-label="Chat local SharkGPT">
       <header class="light-chat-toolbar">
-        <div class="light-chat-title"><span class="web-assistant-mark" aria-hidden="true">S</span><div><h1>Conversation</h1><span>Réponses textuelles · modèle exécuté sur cet appareil</span></div></div>
-        <span class="web-beta-badge">v1.2.0 N</span>
+        <div class="light-chat-title"><span class="web-assistant-mark" aria-hidden="true">S</span><div><h1>Qu’as-tu en tête ?</h1><span>Une question, une idée ou un peu de code.</span></div></div>
+        <span class="web-beta-badge">v1.2.1 N</span>
         <button class="button button-quiet light-clear" id="web-ai-clear" type="button">Nouvelle discussion</button>
       </header>
       <div class="web-ai-limit-notice" id="web-ai-limit-notice" role="status" aria-live="polite" hidden>
@@ -73,19 +73,19 @@
         <a href="https://github.com/REDKILLYTY/SharkGPT/releases/latest" target="_blank" rel="noopener">Consulter SharkGPT Windows pour continuer ↗</a>
       </div>
       <div class="web-ai-messages web-ai-messages-full" id="web-ai-messages" role="log" aria-live="polite" aria-relevant="additions text">
-        <div class="web-message web-message-assistant"><strong>SharkGPT</strong><p>Pose une question simple. Le moteur est chargé dans ton navigateur et tes messages restent sur cet appareil.</p></div>
+        <div class="web-message web-message-assistant"><strong>SharkGPT</strong><p>Bonjour ! Pose-moi ta question. Tu peux aussi joindre une image à analyser ou choisir « Créer une image ».</p></div>
       </div>
       <div class="web-media-tools"><label for="web-operation">Action</label><select id="web-operation"><option value="text">Conversation</option><option value="image">Créer une image · expérimental WebGPU</option></select><label class="button button-outline" for="web-image">Joindre une image</label><input id="web-image" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><span id="web-image-label" role="status"></span><button id="web-image-remove" class="button button-outline" type="button" hidden>Retirer</button></div><form class="web-ai-form web-ai-form-full" id="web-ai-form">
         <label class="sr-only" for="web-ai-input">Ta question</label>
-        <textarea id="web-ai-input" maxlength="1200" rows="2" placeholder="Écris une question simple…" disabled></textarea>
+        <textarea id="web-ai-input" maxlength="1200" rows="2" placeholder="Écris ton message…" disabled></textarea>
         <button class="button button-primary" id="web-ai-send" type="submit" disabled>Envoyer <span aria-hidden="true">↑</span></button>
       </form>
-      <div class="web-ai-footer"><span>Texte seulement · maximum 1 200 caractères · <a href="errors.html">Codes d’erreur</a></span><span>Le modèle est libéré après 5 minutes sans activité</span></div>
+      <div class="web-ai-footer"><span>Maximum 1 200 caractères par message · <a href="errors.html">Codes d’erreur</a></span><span>Le modèle est libéré après 5 minutes sans activité</span></div>
     </section>
   </main>
 
   <footer class="full-chat-footer">
-    <span>SharkGPT Web v1.2.0 N</span>
+    <span>SharkGPT Web v1.2.1 N</span>
     <span>Mode navigateur léger · sans compte et sans synchronisation</span>
   </footer>
 </body>

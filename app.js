@@ -113,7 +113,7 @@ async function showLatestRelease() {
 if (document.querySelector('[data-app-version]')) showLatestRelease();
 
 const webAI = {
-  version: 'v1.2.0 N',
+  version: 'v1.2.1 N',
   modelId16: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',
   modelId32: 'Qwen2.5-0.5B-Instruct-q4f32_1-MLC',
   modelIntegrity: {

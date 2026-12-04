@@ -406,3 +406,40 @@ h1 { max-width: 620px; margin: 24px 0 20px; font-size: clamp(44px,6vw,72px); fon
  .light-sidebar>.web-ai-quota{margin-top:auto;padding:8px 10px;background:transparent;border:none}
  .light-sidebar>.web-ai-quota .web-ai-quota-top strong,.light-sidebar>.web-ai-quota .web-ai-quota-bottom{display:none}
 }
+
+/* Web v1.2.1 N: readable chat-first layout */
+.assistant-page{font-size:15px;height:100dvh;overflow:hidden;background:#080f16}
+.assistant-page .full-chat-header{min-height:64px;padding:12px 24px}
+.assistant-page .full-chat-heading strong{font-size:15px}.assistant-page .full-chat-heading span{font-size:12px}
+.assistant-page .light-workspace{height:calc(100dvh - 94px);padding:0 18px 12px;gap:18px;grid-template-columns:260px minmax(0,1fr);overflow:hidden}
+.assistant-page .light-sidebar{display:flex;flex-direction:column;gap:14px;padding-top:10px}
+.assistant-page .light-sidebar-card{padding:18px;border-radius:16px;background:#0d1923}
+.assistant-page .light-engine-card h2{font-size:22px}.engine-help{font-size:13px;color:#95abb7;line-height:1.55}
+.assistant-page .light-eyebrow{font-size:11px;letter-spacing:.13em}
+.assistant-page .light-sidebar label{font-size:13px}.assistant-page .light-sidebar select{font-size:14px;margin:9px 0 14px;padding:11px 9px}
+.assistant-page .light-engine-actions{display:flex;flex-direction:column;gap:8px}.assistant-page .light-engine-actions .button{font-size:12px;min-height:38px}
+.assistant-page .web-ai-state{font-size:12px;line-height:1.5}.assistant-page .web-ai-progress-text{font-size:12px}
+.assistant-page .light-privacy,.assistant-page .light-privacy summary{font-size:12px}.assistant-page .light-install-link{font-size:12px;line-height:1.5}
+.assistant-page .light-chat{display:flex;flex-direction:column;background:#0a141d;border:1px solid #203945;box-shadow:none;border-radius:20px}
+.assistant-page .light-chat-toolbar{padding:18px 24px;min-height:80px}.assistant-page .light-chat-title h1{font-size:19px}.assistant-page .light-chat-title span:not(.web-assistant-mark){font-size:12px}
+.assistant-page .light-clear{font-size:12px;min-height:36px}.assistant-page .web-beta-badge{font-size:11px}
+.assistant-page .light-chat .web-ai-messages-full{flex:1;min-height:0;overflow:auto;padding:28px max(24px,calc((100% - 850px)/2));gap:18px;display:flex;flex-direction:column}
+.assistant-page .light-chat .web-message{font-size:15px;line-height:1.7;border-radius:15px;padding:16px 19px;margin:0;max-width:90%;width:fit-content}
+.assistant-page .light-chat .web-message strong{font-size:12px;color:#71dce5}.assistant-page .light-chat .web-message p{font-size:15px;line-height:1.7}
+.assistant-page .web-media-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 24px;font-size:12px}
+.assistant-page .web-media-tools select{font-size:12px;padding:9px;max-width:240px}.assistant-page .web-media-tools .button{font-size:12px;min-height:36px;padding:8px 12px}
+.assistant-page .light-chat .web-ai-form-full{margin:0 22px;padding:12px;display:flex;gap:10px;border:1px solid #345463;border-radius:16px;background:#11212d}
+.assistant-page #web-ai-input{font-size:15px;line-height:1.5;padding:8px;min-height:60px;background:transparent;flex:1;resize:none}
+.assistant-page #web-ai-send{align-self:flex-end;font-size:13px;min-height:42px;padding:10px 19px}
+.assistant-page .light-chat .web-ai-footer{font-size:11px;padding:10px 25px 14px}.assistant-page .full-chat-footer{height:30px;font-size:10px}
+@media(max-width:760px){
+ .assistant-page .full-chat-header{padding:9px 14px;min-height:56px}.assistant-page .full-chat-heading,.assistant-page .full-chat-nav a:not(:last-child){display:none}
+ .assistant-page .light-workspace{height:calc(100dvh - 56px);display:flex;padding:0;gap:0;flex-direction:column}
+ .assistant-page .light-sidebar{flex:none;padding:8px 12px;display:block;overflow:visible}.assistant-page .light-engine-card{display:flex;align-items:center;gap:10px;padding:0;border:0;background:transparent}
+ .assistant-page .light-engine-card h2,.assistant-page .light-eyebrow,.assistant-page .engine-help,.assistant-page .light-engine-card>label,.assistant-page .light-engine-actions,.assistant-page .light-install-link{display:none}
+ .assistant-page .light-sidebar select{width:155px;margin:0;font-size:12px;padding:8px}.assistant-page .web-ai-status-row{flex:1;margin:0}.assistant-page .web-ai-state{font-size:10px}
+ .assistant-page .light-privacy{margin-top:8px;padding:7px 10px}.assistant-page .light-privacy summary{font-size:11px}.assistant-page .light-chat{flex:1;min-height:0;height:auto;border-radius:16px 16px 0 0}
+ .assistant-page .light-chat-toolbar{min-height:58px;padding:10px 14px}.assistant-page .light-chat-title h1{font-size:16px}.assistant-page .light-chat .web-ai-messages-full{padding:18px 14px;min-height:0}
+ .assistant-page .light-chat .web-message{max-width:96%;padding:12px 14px}.assistant-page .web-media-tools{padding:8px 12px;gap:6px}.assistant-page .web-media-tools>label:first-child{display:none}
+ .assistant-page .light-chat .web-ai-form-full{margin:0 10px;padding:6px}.assistant-page #web-ai-input{min-height:46px}.assistant-page #web-ai-send{padding:9px 12px}.assistant-page .web-ai-footer span:last-child,.assistant-page .full-chat-footer{display:none}
+}
