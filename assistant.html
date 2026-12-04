@@ -7,11 +7,12 @@
   <meta name="theme-color" content="#071018">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com https://huggingface.co https://*.huggingface.co https://hf.co https://*.hf.co https://raw.githubusercontent.com https://cdn-lfs.huggingface.co https://cas-bridge.xethub.hf.co https://cas-server.xethub.hf.co; worker-src 'self' blob:; upgrade-insecure-requests">
-  <meta name="description" content="SharkGPT Web, assistant textuel local en mode léger — v1.2.1 N.">
-  <title>SharkGPT Web — v1.2.1 N</title>
+  <meta name="description" content="SharkGPT Web, assistant textuel local en mode léger — v1.2.11 N.">
+  <title>SharkGPT Web — v1.2.11 N</title>
   <link rel="icon" type="image/png" href="assets/shark-mark.png">
-  <link rel="stylesheet" href="styles.css?v=v1.2.1-n">
-  <script src="app.js?v=v1.2.1-n" defer></script>
+  <link rel="stylesheet" href="styles.css?v=v1.2.11-n">
+  <script src="answer-quality.js?v=v1.2.11-n" defer></script>
+  <script src="app.js?v=v1.2.11-n" defer></script>
 </head>
 <body class="assistant-page">
   <header class="full-chat-header">
@@ -21,7 +22,7 @@
     </a>
     <div class="full-chat-heading">
       <strong>Assistant web</strong>
-      <span>v1.2.1 N · mode léger local</span>
+      <span>v1.2.11 N · mode léger local</span>
     </div>
     <nav class="full-chat-nav" aria-label="Navigation SharkGPT">
       <a class="button button-outline full-chat-back" href="editions.html">Éditions</a>
@@ -64,7 +65,7 @@
     <section class="web-assistant-card full-chat-card light-chat" aria-label="Chat local SharkGPT">
       <header class="light-chat-toolbar">
         <div class="light-chat-title"><span class="web-assistant-mark" aria-hidden="true">S</span><div><h1>Qu’as-tu en tête ?</h1><span>Une question, une idée ou un peu de code.</span></div></div>
-        <span class="web-beta-badge">v1.2.1 N</span>
+        <span class="web-beta-badge">v1.2.11 N</span>
         <button class="button button-quiet light-clear" id="web-ai-clear" type="button">Nouvelle discussion</button>
       </header>
       <div class="web-ai-limit-notice" id="web-ai-limit-notice" role="status" aria-live="polite" hidden>
@@ -85,7 +86,7 @@
   </main>
 
   <footer class="full-chat-footer">
-    <span>SharkGPT Web v1.2.1 N</span>
+    <span>SharkGPT Web v1.2.11 N</span>
     <span>Mode navigateur léger · sans compte et sans synchronisation</span>
   </footer>
 </body>

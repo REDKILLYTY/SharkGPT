@@ -113,7 +113,7 @@ async function showLatestRelease() {
 if (document.querySelector('[data-app-version]')) showLatestRelease();
 
 const webAI = {
-  version: 'v1.2.1 N',
+  version: 'v1.2.11 N',
   modelId16: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',
   modelId32: 'Qwen2.5-0.5B-Instruct-q4f32_1-MLC',
   modelIntegrity: {
@@ -148,7 +148,7 @@ const webAI = {
     mjs: './assets/vendor/ort-wasm-simd-threaded.mjs',
     wasm: './assets/vendor/ort-wasm-simd-threaded.wasm',
   },
-  systemPrompt: 'Tu es SharkGPT. Réponds directement à la question en français. Donne une réponse courte, exacte et utile. Pour le code, fournis un exemple correct et explique son usage.',
+  systemPrompt: SharkWebAnswers.system,
   maxHistoryMessages: 6,
   maxOutputTokens: 128,
   dailyTokenLimit: 1000,
@@ -530,6 +530,13 @@ webAIForm?.addEventListener('submit', async (event) => {
   if (!webEngine) return;
   const question = webAIInput.value.trim().slice(0, 1200);
   if (!question) return;
+  const answerPolicy = SharkWebAnswers.policy(question);
+  if (answerPolicy.unverifiedStatistic) {
+    addWebAIMessage('user', question);
+    const notice=addWebAIMessage('assistant', 'Je ne peux pas confirmer cette statistique avec une source datée : ce mode local ne consulte pas Internet. Pour obtenir un chiffre fiable, vérifie une source et son année. Cette demande ne consomme pas ton quota.');
+    const link=document.createElement('a'); link.href='https://duckduckgo.com/?q='+encodeURIComponent(question); link.target='_blank'; link.rel='noopener noreferrer'; link.textContent='Chercher des sources sur le Web ↗'; notice?.append(link);
+    webAIInput.value=''; updateWebAISendButton(); return;
+  }
   playWebTones(webButtonTones(webAISend));
   webAIGenerating = true;
   webAISend.disabled = true;
@@ -575,29 +582,27 @@ webAIForm?.addEventListener('submit', async (event) => {
       const response = await webEngine.chat.completions.create({
         messages: [{ role: 'system', content: webAI.systemPrompt }, ...webAIHistory],
         max_tokens: outputTokenBudget,
-        temperature: 0.5,
+        temperature: answerPolicy.temperature,
         top_p: 0.85,
       });
       answer = response.choices?.[0]?.message?.content?.trim() || '';
       reportedTokens = Number(response.usage?.completion_tokens);
     } else {
       const messages = [{ role: 'system', content: webAI.systemPrompt }, ...webAIHistory];
-      const prompt = await webEngine.generator.tokenizer.apply_chat_template(messages, {
-        tokenize: false,
-        add_generation_prompt: true,
-      });
-      const result = await webEngine.generator(prompt, {
+      // Let Transformers.js apply the model-specific template and BOS handling.
+      const result = await webEngine.generator(messages, {
         max_new_tokens: outputTokenBudget,
-        do_sample: false,
+        do_sample: answerPolicy.creative,
+        ...(answerPolicy.creative ? {temperature:answerPolicy.temperature,top_p:0.9} : {}),
         return_full_text: false,
       });
-      answer = result?.[0]?.generated_text?.trim() || '';
+      answer = SharkWebAnswers.text(result);
       try {
         const inputIds = webEngine.generator.tokenizer(answer, { add_special_tokens: false })?.input_ids;
         reportedTokens = Number(inputIds?.size ?? inputIds?.data?.length ?? inputIds?.length ?? 0);
       } catch { /* Le compteur retombe sur une estimation texte si le tokenizer ne fournit pas son encodage. */ }
     }
-    answer ||= 'Je n’ai pas réussi à formuler une réponse. Essaie une question plus courte.';
+    if (!answer.trim()) throw new Error('Le modèle a renvoyé une réponse vide. Aucun quota débité. Réessaie ou sélectionne Qwen.');
     if (pending) { pending.classList.remove('is-typing'); pending.querySelector('p').textContent = answer; }
     const estimatedTokens = Math.max(1, Math.ceil(new TextEncoder().encode(answer).length / 3));
     const hasExactTokenCount = Number.isFinite(reportedTokens) && reportedTokens > 0;
