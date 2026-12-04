@@ -15,7 +15,7 @@ const siteRoot = path.join(packageRoot, 'site');
 
 const entries = [
   'assistant.html', 'index.html', 'editions.html', 'errors.html',
-  'app.js', 'error-catalog.js', 'error-codes.json', 'styles.css',
+  'app.js', 'answer-quality.js', 'error-catalog.js', 'error-codes.json', 'styles.css',
 ];
 
 function octal(value, length) {
@@ -99,7 +99,7 @@ async function build() {
     edition: 'portable-light',
     architecture: 'x86_64',
     minimumPython: '3.8',
-    webEdition: 'v1.2.0 N',
+    webEdition: 'v1.2.11 N',
     modelRevision: 'b8a5c0f183b78c55955a5364f610c36668b5e681',
   }, null, 2) + '\n');
 

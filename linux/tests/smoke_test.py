@@ -2,6 +2,7 @@
 """Linux smoke test for the packaged localhost app server."""
 
 import os
+import json
 import re
 import subprocess
 import sys
@@ -39,10 +40,15 @@ try:
 
     with urllib.request.urlopen(base + "assistant.html", timeout=5) as response:
         html = response.read().decode("utf-8")
-        if response.status != 200 or "v1.2.0 N" not in html:
+        expected_version = json.loads((package / "LINUX-VERSION.json").read_text())["webEdition"]
+        if response.status != 200 or expected_version not in html:
             fail("La page de discussion n’est pas servie correctement.")
         if "/__sharkgpt/bridge.js" not in html:
             fail("Le script de fermeture locale n’a pas été injecté.")
+
+    with urllib.request.urlopen(base + "answer-quality.js", timeout=5) as response:
+        if response.status != 200 or "SharkWebAnswers" not in response.read().decode("utf-8"):
+            fail("Le module de fiabilité des réponses manque au paquet.")
 
     with urllib.request.urlopen(base + "__sharkgpt/bridge.js", timeout=5) as response:
         bridge = response.read().decode("utf-8")
