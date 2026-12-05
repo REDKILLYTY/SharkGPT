@@ -14,9 +14,10 @@
   <meta property="og:image" content="https://redkillyty.github.io/SharkGPT/assets/shark-mark.png">
   <title>SharkGPT — Ton atelier de jeu, en local</title>
   <link rel="icon" type="image/png" href="assets/shark-mark.png">
-  <link rel="stylesheet" href="styles.css?v=v1.2.11-n">
+  <link rel="stylesheet" href="styles.css?v=sheam-zoom-1">
   <script src="answer-quality.js?v=v1.2.11-n" defer></script>
   <script src="app.js?v=v1.2.11-n" defer></script>
+  <script src="sheam-promo.js?v=sheam-zoom-1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -118,10 +119,18 @@ RunService.Heartbeat:Connect(<b>function</b>(dt)
               <span>Aviation</span><span>Gestion</span><span>Simulation</span><span>Création</span>
             </div>
             <p class="sheam-promo-caption">L’univers du jeu, sans limite.</p>
+            <a class="button button-primary sheam-promo-visit" href="https://sheam-8d0b0.web.app/#" target="_blank" rel="noopener noreferrer">Visiter Sheam <span aria-hidden="true">↗</span></a>
           </div>
           <figure class="sheam-promo-poster">
-            <img src="assets/sheam-promo.png" alt="Affiche Sheam : Tous tes jeux au même endroit. L’univers du jeu, sans limite. Aviation, gestion, simulation et création." width="1086" height="1450" loading="lazy" decoding="async">
+            <button class="sheam-poster-open" id="sheam-poster-open" type="button" aria-label="Agrandir l’affiche Sheam" aria-haspopup="dialog" aria-controls="sheam-poster-dialog">
+              <img src="assets/sheam-promo.png" alt="Affiche Sheam : Tous tes jeux au même endroit. L’univers du jeu, sans limite. Aviation, gestion, simulation et création." width="1086" height="1450" loading="lazy" decoding="async">
+              <span class="sheam-poster-zoom-hint" aria-hidden="true">⤢ Agrandir</span>
+            </button>
           </figure>
+          <dialog class="sheam-poster-dialog" id="sheam-poster-dialog" aria-label="Affiche Sheam agrandie">
+            <button class="sheam-poster-close" type="button" aria-label="Fermer l’affiche">×</button>
+            <img src="assets/sheam-promo.png" alt="Affiche Sheam agrandie : Tous tes jeux au même endroit. L’univers du jeu, sans limite." width="1086" height="1450">
+          </dialog>
         </div>
       </div>
     </section>
